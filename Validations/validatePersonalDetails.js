@@ -16,7 +16,7 @@ function validatePersonalDetails(details) {
         gender: details.gender,
         whatsappNumber: details.whatsappNumber,
         mobileNumber: details.mobileNumber,
-        nationality: details.nationality,
+        country: details.country,
         maritalStatus: details.maritalStatus,
         preferredCommunicationLanguage:
         details.preferredCommunicationLanguage
@@ -43,7 +43,7 @@ function validatePersonalDetails(details) {
         for (const field of [
             "state",
             "city",
-            "pincode",
+            "postalCode",
             "fullAddress"
         ]) {
             if (
@@ -70,7 +70,7 @@ function validatePersonalDetails(details) {
         for (const field of [
             "state",
             "city",
-            "pincode",
+            "postalCode",
             "fullAddress"
         ]) {
             if (

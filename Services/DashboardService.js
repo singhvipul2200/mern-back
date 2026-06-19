@@ -1,4 +1,4 @@
-const StudentDetails = require("../Models/StudentDetails");
+const StudentDetails = require("../Models/studentDetails");
 const Job = require("../Models/Job");
 const CompanyEnquiry = require("../Models/CompanyEnquiry");
 const Payment = require("../Models/Payment");

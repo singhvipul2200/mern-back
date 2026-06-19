@@ -1,28 +1,27 @@
 const mongoose = require("mongoose");
 
 const jobPostingSchema = new mongoose.Schema({
-    jobTitle: {
+    title: {
         type: String,
         required: true
     },
-    Department:{
+    department: {
         type: String,
         required: true,
         enum: ["HR", "technical", "nontechnical"],
     },
-    Location:{
+    Location: {
         type: String,
-        required: true,
-        enum: ["remote", "onsite", "hybrid"],
+        required: true
     },
 
-    EmploymentType:{
+    EmploymentType: {
         type: String,
         required: true,
-        default:"fulltime",
+        default: "fulltime",
         enum: ["fulltime", "parttime", "internship"],
     },
-    ExperienceRequired:{
+    ExperienceRequired: {
         type: String,
         required: true
     },
@@ -30,42 +29,36 @@ const jobPostingSchema = new mongoose.Schema({
         type: Number,
         required: true
     },
-    TotalClientCompanies:{
+    TotalClientCompanies: {
         type: Number,
         required: true
     },
-    JobDescription:{
+    JobDescription: {
         type: String,
         required: true
     },
 
-    SkillsRequired: {
-        type: [String],
-        required: true
-    },
+    SkillsRequired: [String],
 
-    EligibilityCriteria:{
+    EligibilityCriteria: {
         type: String,
         required: true
     },
-    PostedBy:{
+    PostedBy: {
         type: mongoose.Schema.Types.ObjectId,
         ref: "HR",
         required: true
     },
-    PostedOn:{
+    PostedOn: {
         type: Date,
         default: Date.now
     },
-    JobStatus:{
+    JobStatus: {
         type: String,
         default: "Active",
         enum: ["Active", "inactive", "Closed"],
-        required: true
     },
 });
-
-
 
 
 module.exports = mongoose.model("JobPosting", jobPostingSchema);

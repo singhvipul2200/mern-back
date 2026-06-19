@@ -1,5 +1,5 @@
-const StudentDetails = require("../Models/StudentDetails");
-const StudentSignup = require("../Models/StudentSignup");
+const StudentDetails = require("../Models/studentDetails");
+const StudentSignup = require("../Models/student.model");
 const CandidateReview = require("../Models/CandidateReview");
 
 class CandidateRepository {

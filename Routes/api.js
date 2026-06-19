@@ -2,7 +2,7 @@ const express = require("express");
 const router = express.Router();
 
 const {isAuthenticated} = require("../Middlewares/auth");
-const {sendOTP, signUp, login} = require("../Controllers/Auth");
+const {sendOtp, signUp, login} = require("../Controllers/AuthController");
 const {
     savePersonalDetails,
     saveEducationDetails,
@@ -15,10 +15,10 @@ const {
     changePassword,
     createPaymentOrder,
     verifyPayment
-} = require("../Controllers/StudentProfile");
+} = require("../Controllers/StudentController");
 
 // ── Auth ──────────────────────────────────────────────────
-router.post("/auth/send-otp", sendOTP);
+router.post("/auth/send-otp", sendOtp);
 router.post("/auth/signup", signUp);
 router.post("/auth/login", login);
 
