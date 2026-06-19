@@ -1,0 +1,5 @@
+class ErrorRes {
+    constructor(errors) {
+
+    }
+}
