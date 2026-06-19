@@ -1,0 +1,526 @@
+{
+  "info": {
+    "name": "HireEdge Admin Portal API",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "Authentication",
+      "item": [
+        {
+          "name": "Admin Login",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"admin@hireedge.com\",\n  \"password\": \"adminpassword123\"\n}"
+            },
+            "url": {
+              "raw": "http://localhost:5001/api/admin/auth/login",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "5001",
+              "path": ["api", "admin", "auth", "login"]
+            }
+          }
+        },
+        {
+          "name": "Get Current User Details",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{adminAccessToken}}" }
+            ],
+            "url": {
+              "raw": "http://localhost:5001/api/admin/auth/me",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "5001",
+              "path": ["api", "admin", "auth", "me"]
+            }
+          }
+        },
+        {
+          "name": "Change Password",
+          "request": {
+            "method": "PUT",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{adminAccessToken}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"oldPassword\": \"adminpassword123\",\n  \"newPassword\": \"newpassword456\"\n}"
+            },
+            "url": {
+              "raw": "http://localhost:5001/api/admin/auth/change-password",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "5001",
+              "path": ["api", "admin", "auth", "change-password"]
+            }
+          }
+        },
+        {
+          "name": "Refresh Token Session",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"refreshToken\": \"{{adminRefreshToken}}\"\n}"
+            },
+            "url": {
+              "raw": "http://localhost:5001/api/admin/auth/refresh",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "5001",
+              "path": ["api", "admin", "auth", "refresh"]
+            }
+          }
+        },
+        {
+          "name": "Logout Admin",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{adminAccessToken}}" }
+            ],
+            "url": {
+              "raw": "http://localhost:5001/api/admin/auth/logout",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "5001",
+              "path": ["api", "admin", "auth", "logout"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Dashboard",
+      "item": [
+        {
+          "name": "Get Dashboard Summary",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{adminAccessToken}}" }
+            ],
+            "url": {
+              "raw": "http://localhost:5001/api/admin/dashboard",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "5001",
+              "path": ["api", "admin", "dashboard"]
+            }
+          }
+        },
+        {
+          "name": "Get Dashboard Count Stats",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{adminAccessToken}}" }
+            ],
+            "url": {
+              "raw": "http://localhost:5001/api/admin/dashboard/stats",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "5001",
+              "path": ["api", "admin", "dashboard", "stats"]
+            }
+          }
+        },
+        {
+          "name": "Get Revenue Charts Info",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{adminAccessToken}}" }
+            ],
+            "url": {
+              "raw": "http://localhost:5001/api/admin/dashboard/revenue",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "5001",
+              "path": ["api", "admin", "dashboard", "revenue"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Candidate Review",
+      "item": [
+        {
+          "name": "List Candidates",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{adminAccessToken}}" }
+            ],
+            "url": {
+              "raw": "http://localhost:5001/api/admin/candidates?page=1&limit=10&status=Pending",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "5001",
+              "path": ["api", "admin", "candidates"],
+              "query": [
+                { "key": "page", "value": "1" },
+                { "key": "limit", "value": "10" },
+                { "key": "status", "value": "Pending" }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Candidate Profile Details",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{adminAccessToken}}" }
+            ],
+            "url": {
+              "raw": "http://localhost:5001/api/admin/candidates/{{candidateProfileId}}",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "5001",
+              "path": ["api", "admin", "candidates", "{{candidateProfileId}}"]
+            }
+          }
+        },
+        {
+          "name": "Approve Candidate",
+          "request": {
+            "method": "PUT",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{adminAccessToken}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"comments\": \"Verified all education transcripts. Profile is clean.\"\n}"
+            },
+            "url": {
+              "raw": "http://localhost:5001/api/admin/candidates/approve/{{candidateProfileId}}",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "5001",
+              "path": ["api", "admin", "candidates", "approve", "{{candidateProfileId}}"]
+            }
+          }
+        },
+        {
+          "name": "Reject Candidate",
+          "request": {
+            "method": "PUT",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{adminAccessToken}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"comments\": \"Resume link is inaccessible. Please upload a PDF format.\"\n}"
+            },
+            "url": {
+              "raw": "http://localhost:5001/api/admin/candidates/reject/{{candidateProfileId}}",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "5001",
+              "path": ["api", "admin", "candidates", "reject", "{{candidateProfileId}}"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Job Management",
+      "item": [
+        {
+          "name": "List Jobs",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{adminAccessToken}}" }
+            ],
+            "url": {
+              "raw": "http://localhost:5001/api/admin/jobs?page=1&limit=10",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "5001",
+              "path": ["api", "admin", "jobs"],
+              "query": [
+                { "key": "page", "value": "1" },
+                { "key": "limit", "value": "10" }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Get Jobs Analytics Summary",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{adminAccessToken}}" }
+            ],
+            "url": {
+              "raw": "http://localhost:5001/api/admin/jobs/analytics",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "5001",
+              "path": ["api", "admin", "jobs", "analytics"]
+            }
+          }
+        },
+        {
+          "name": "Create Job",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{adminAccessToken}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"jobTitle\": \"Senior Backend Architect\",\n  \"department\": \"technical\",\n  \"location\": \"Remote / Bengaluru\",\n  \"employmentType\": \"fulltime\",\n  \"experienceRequired\": \"5+ Years\",\n  \"totalVacancies\": 3,\n  \"totalClientCompanies\": 2,\n  \"jobDescription\": \"We are looking for a Node.js Express.js backend specialist to build high-scale modules.\",\n  \"skillsRequired\": [\"Node.js\", \"Express.js\", \"MongoDB\", REST APIs\"],\n  \"eligibilityCriteria\": \"B.Tech / MCA or equivalent with relevant project experience.\",\n  \"status\": \"PUBLISHED\"\n}"
+            },
+            "url": {
+              "raw": "http://localhost:5001/api/admin/jobs",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "5001",
+              "path": ["api", "admin", "jobs"]
+            }
+          }
+        },
+        {
+          "name": "Update Job Details",
+          "request": {
+            "method": "PUT",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{adminAccessToken}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"totalVacancies\": 5,\n  \"status\": \"PUBLISHED\"\n}"
+            },
+            "url": {
+              "raw": "http://localhost:5001/api/admin/jobs/{{jobId}}",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "5001",
+              "path": ["api", "admin", "jobs", "{{jobId}}"]
+            }
+          }
+        },
+        {
+          "name": "Delete Job (Soft)",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{adminAccessToken}}" }
+            ],
+            "url": {
+              "raw": "http://localhost:5001/api/admin/jobs/{{jobId}}",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "5001",
+              "path": ["api", "admin", "jobs", "{{jobId}}"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Payment Management",
+      "item": [
+        {
+          "name": "List Transaction History",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{adminAccessToken}}" }
+            ],
+            "url": {
+              "raw": "http://localhost:5001/api/admin/payments?page=1&limit=10",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "5001",
+              "path": ["api", "admin", "payments"]
+            }
+          }
+        },
+        {
+          "name": "Verify Payment Transaction",
+          "request": {
+            "method": "PUT",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{adminAccessToken}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"SUCCESS\",\n  \"comments\": \"Transaction verified in banking portal.\"\n}"
+            },
+            "url": {
+              "raw": "http://localhost:5001/api/admin/payments/verify/{{paymentRecordId}}",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "5001",
+              "path": ["api", "admin", "payments", "verify", "{{paymentRecordId}}"]
+            }
+          }
+        },
+        {
+          "name": "Issue Refund",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{adminAccessToken}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"reason\": \"Candidate requested cancellation within grace period.\"\n}"
+            },
+            "url": {
+              "raw": "http://localhost:5001/api/admin/payments/refund/{{paymentRecordId}}",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "5001",
+              "path": ["api", "admin", "payments", "refund", "{{paymentRecordId}}"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Sub-Admin Management",
+      "item": [
+        {
+          "name": "List Sub-Admins",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{adminAccessToken}}" }
+            ],
+            "url": {
+              "raw": "http://localhost:5001/api/admin/sub-admins",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "5001",
+              "path": ["api", "admin", "sub-admins"]
+            }
+          }
+        },
+        {
+          "name": "Create Sub-Admin",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{adminAccessToken}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"fullName\": \"Rohan Mehra\",\n  \"email\": \"rohan.mehra@gmail.com\",\n  \"password\": \"rohanpass123\",\n  \"mobileNumber\": \"9876543210\",\n  \"expiryDate\": \"2027-06-01\",\n  \"accessControl\": [\n    { \"page\": \"dashboard\", \"access\": true, \"viewOnly\": true, \"editAccess\": false },\n    { \"page\": \"jobManagement\", \"access\": true, \"viewOnly\": false, \"editAccess\": true },\n    { \"page\": \"accountReviewStatus\", \"access\": true, \"viewOnly\": true, \"editAccess\": false }\n  ]\n}"
+            },
+            "url": {
+              "raw": "http://localhost:5001/api/admin/sub-admins",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "5001",
+              "path": ["api", "admin", "sub-admins"]
+            }
+          }
+        },
+        {
+          "name": "Update Sub-Admin Expiry",
+          "request": {
+            "method": "PUT",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{adminAccessToken}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"expiryDate\": \"2028-12-31\"\n}"
+            },
+            "url": {
+              "raw": "http://localhost:5001/api/admin/sub-admins/{{subAdminId}}",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "5001",
+              "path": ["api", "admin", "sub-admins", "{{subAdminId}}"]
+            }
+          }
+        },
+        {
+          "name": "Update Sub-Admin Permissions Matrix",
+          "request": {
+            "method": "PUT",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{adminAccessToken}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"accessControl\": [\n    { \"page\": \"dashboard\", \"access\": true, \"viewOnly\": false, \"editAccess\": true },\n    { \"page\": \"jobManagement\", \"access\": true, \"viewOnly\": false, \"editAccess\": true },\n    { \"page\": \"paymentManagement\", \"access\": true, \"viewOnly\": true, \"editAccess\": false }\n  ]\n}"
+            },
+            "url": {
+              "raw": "http://localhost:5001/api/admin/sub-admins/{{subAdminId}}/access-control",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "5001",
+              "path": ["api", "admin", "sub-admins", "{{subAdminId}}", "access-control"]
+            }
+          }
+        },
+        {
+          "name": "Toggle Sub-Admin Status",
+          "request": {
+            "method": "PUT",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{adminAccessToken}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"Inactive\"\n}"
+            },
+            "url": {
+              "raw": "http://localhost:5001/api/admin/sub-admins/{{subAdminId}}/status",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "5001",
+              "path": ["api", "admin", "sub-admins", "{{subAdminId}}", "status"]
+            }
+          }
+        },
+        {
+          "name": "Delete Sub-Admin",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{adminAccessToken}}" }
+            ],
+            "url": {
+              "raw": "http://localhost:5001/api/admin/sub-admins/{{subAdminId}}",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "5001",
+              "path": ["api", "admin", "sub-admins", "{{subAdminId}}"]
+            }
+          }
+        }
+      ]
+    }
+  ]
+}
