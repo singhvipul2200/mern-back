@@ -1,10 +1,7 @@
 const dns = require('dns').promises;
 const { URL } = require('url');
 
-/**
- * Middleware to validate that `CompanyWebsite` in the request body resolves via DNS.
- * Allows URLs with or without protocol. Returns 400 if the hostname cannot be resolved.
- */
+
 module.exports = async function websiteValidation(req, res, next) {
   try {
     const raw = req.body && req.body.CompanyWebsite;
@@ -21,7 +18,7 @@ module.exports = async function websiteValidation(req, res, next) {
       return res.status(400).json({ success: false, message: 'CompanyWebsite is not a valid URL' });
     }
 
-    // Try IPv4/IPv6 lookup first, then MX records as fallback
+   
     try {
       await dns.lookup(hostname);
       return next();
