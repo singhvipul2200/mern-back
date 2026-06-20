@@ -107,28 +107,62 @@ const getJobApplications = async (req, res) => {
 };
 
 
+// Valid status transitions: Active → inactive → Closed
+const STATUS_TRANSITIONS = {
+    Active: ["inactive"],
+    inactive: ["Active", "Closed"],
+    Closed: [],
+};
+
 const updateJob = async (req, res) => {
-    try{
-        
-        const {id} = req.params;
-        const job=await JobPosting.findByIdAndUpdate(id, req.body,{new: true});
-        
-        if (!job) return res.status(404).json({success: false, message: "Job not found"});
-        return res.status(200).json({success: true, message: "Job updated successfully", data: job});
+    try {
+        const { id } = req.params;
+        const job = await JobPosting.findById(id);
+        if (!job) return res.status(404).json({ success: false, message: "Job not found" });
+
+        // Ownership check
+        if (job.PostedBy.toString() !== req.user.id.toString()) {
+            return res.status(403).json({ success: false, message: "Forbidden: you can only update your own jobs" });
+        }
+
+        // Status workflow validation
+        if (req.body.JobStatus && req.body.JobStatus !== job.JobStatus) {
+            const allowed = STATUS_TRANSITIONS[job.JobStatus] || [];
+            if (!allowed.includes(req.body.JobStatus)) {
+                return res.status(400).json({
+                    success: false,
+                    message: `Invalid status transition: '${job.JobStatus}' → '${req.body.JobStatus}'. Allowed: ${allowed.join(", ") || "none"}`,
+                });
+            }
+        }
+
+        const updated = await JobPosting.findByIdAndUpdate(id, req.body, { new: true });
+        return res.status(200).json({ success: true, message: "Job updated successfully", data: updated });
     } catch (error) {
-        return res.status(500).json({success: false, message: error.message});  
+        return res.status(500).json({ success: false, message: error.message });
     }
 };
 
-
 const deleteJob = async (req, res) => {
-    try{
-        const {id} = req.params;
-        const job=await JobPosting.findByIdAndDelete(id);
-        if (!job) return res.status(404).json({success: false, message: "Job not found"});
-        return res.status(200).json({success: true, message: "Job deleted successfully", data: job});
+    try {
+        const { id } = req.params;
+        const job = await JobPosting.findById(id);
+        if (!job) return res.status(404).json({ success: false, message: "Job not found" });
+
+        // Ownership check
+        if (job.PostedBy.toString() !== req.user.id.toString()) {
+            return res.status(403).json({ success: false, message: "Forbidden: you can only delete your own jobs" });
+        }
+
+        // Prevent deletion of Closed jobs
+        if (job.JobStatus === "Closed") {
+            return res.status(400).json({ success: false, message: "Closed jobs cannot be deleted" });
+        }
+
+        await JobPosting.findByIdAndDelete(id);
+        return res.status(200).json({ success: true, message: "Job deleted successfully" });
     } catch (error) {
-        return res.status(500).json({success: false, message: error.message});
+        return res.status(500).json({ success: false, message: error.message });
     }
 };
 
