@@ -21,8 +21,8 @@ router.get("/jobs/:id", getJobById);
 router.post("/Enquires", companyEnquiry);
 router.get("/Enquires", getAllEnquiries);
 
-// Protected HR routes
-router.use("/api", isHRAuthenticated, authorizeRoles("HR_RECRUITER"));
+// Protected HR routes — HR_RECRUITER or SUPER_ADMIN (for testing)
+router.use("/api", isHRAuthenticated, authorizeRoles("HR_RECRUITER", "SUPER_ADMIN"));
 router.get("/api/dashboard", getDashboard);
 router.post("/api/jobs", createJob);
 router.get("/api/jobs/:id/applications", getJobApplications);
