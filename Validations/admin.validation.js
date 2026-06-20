@@ -195,7 +195,16 @@ const updateSupportSchema = Joi.object({
 
 const recruiterRegistrationSchema = Joi.object({
   CompanyName: Joi.string().trim().required(),
-  CompanyWebsite: Joi.string().trim().required(),
+//website validator
+  CompanyWebsite: Joi.string()
+  .uri({
+    scheme: ["http", "https"]
+  })
+  .required()
+  .messages({
+    "string.uri": "Please enter a valid website URL",
+    "any.required": "Company website is required"
+  }),
   CompanySize: Joi.string().trim().required(),
   ContactPersonName: Joi.string().trim().required(),
   BusinessEmailID: Joi.string().email().required(),
@@ -209,6 +218,7 @@ const recruiterRegistrationSchema = Joi.object({
   NeedYourServiceIn: Joi.string().valid("Campus Hiring", "Lateral Hiring", "Internship Hiring").required(),
   PointOfDiscuissionForCallBAckRequest: Joi.string().trim().optional(),
 });
+
 
 module.exports = {
   loginSchema,
