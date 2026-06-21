@@ -1,8 +1,8 @@
-const RecruiterRepository = require("../Repositories/RecruiterRepository");
-const AdminUserRepository = require("../Repositories/AdminUserRepository");
+const RecruiterRepository = require("../repositories/RecruiterRepository");
+const AdminUserRepository = require("../repositories/AdminUserRepository");
 const AuditLogService = require("./AuditLogService");
-const JobPosting = require("../Models/JobPostingmodel.HR");
-const StudentDetails = require("../Models/studentDetails");
+const JobPosting = require("../models/JobPostingmodel.HR");
+const StudentDetails = require("../models/studentDetails");
 
 class RecruiterService {
     async getRecruiters() {

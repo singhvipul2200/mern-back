@@ -1,5 +1,5 @@
-const Payment = require("../Models/Payment");
-const StudentSignup = require("../Models/student.model");
+const Payment = require("../models/Payment");
+const StudentSignup = require("../models/student.model");
 
 class PaymentRepository {
     async findAndCountAll({page = 1, limit = 10, search = "", status = ""}) {

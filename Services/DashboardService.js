@@ -1,9 +1,9 @@
-const StudentDetails = require("../Models/studentDetails");
-const Job = require("../Models/Job");
-const CompanyEnquiry = require("../Models/CompanyEnquiry");
-const Payment = require("../Models/Payment");
-const AuditLogRepository = require("../Repositories/AuditLogRepository");
-const NotificationRepository = require("../Repositories/NotificationRepository");
+const StudentDetails = require("../models/studentDetails");
+const Job = require("../models/Job");
+const CompanyEnquiry = require("../models/CompanyEnquiry");
+const Payment = require("../models/Payment");
+const AuditLogRepository = require("../repositories/AuditLogRepository");
+const NotificationRepository = require("../repositories/NotificationRepository");
 
 class DashboardService {
     async getDashboardSummary() {

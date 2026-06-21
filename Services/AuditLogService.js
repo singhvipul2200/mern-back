@@ -1,4 +1,4 @@
-const AuditLogRepository = require("../Repositories/AuditLogRepository");
+const AuditLogRepository = require("../repositories/AuditLogRepository");
 
 class AuditLogService {
     async log({actorId, actorEmail, action, module, targetId = null, details = {}, ipAddress = ""}) {

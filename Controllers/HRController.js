@@ -1,5 +1,5 @@
-const JobPosting = require("../Models/JobPostingmodel.HR");
-const JobApplication = require("../Models/JobApplication");
+const JobPosting = require("../models/JobPostingmodel.HR");
+const JobApplication = require("../models/JobApplication");
 
 // POST /hr/api/jobs
 const createJob = async (req, res) => {
@@ -108,23 +108,23 @@ const getJobApplications = async (req, res) => {
 
 
 const updateJob = async (req, res) => {
-    try{
-        
+    try {
+
         const {id} = req.params;
-        const job=await JobPosting.findByIdAndUpdate(id, req.body,{new: true});
-        
+        const job = await JobPosting.findByIdAndUpdate(id, req.body, {new: true});
+
         if (!job) return res.status(404).json({success: false, message: "Job not found"});
         return res.status(200).json({success: true, message: "Job updated successfully", data: job});
     } catch (error) {
-        return res.status(500).json({success: false, message: error.message});  
+        return res.status(500).json({success: false, message: error.message});
     }
 };
 
 
 const deleteJob = async (req, res) => {
-    try{
+    try {
         const {id} = req.params;
-        const job=await JobPosting.findByIdAndDelete(id);
+        const job = await JobPosting.findByIdAndDelete(id);
         if (!job) return res.status(404).json({success: false, message: "Job not found"});
         return res.status(200).json({success: true, message: "Job deleted successfully", data: job});
     } catch (error) {
@@ -158,4 +158,4 @@ const updateApplicationStatus = async (req, res) => {
     }
 };
 
-module.exports = {createJob, getDashboard, getJobApplications, updateApplicationStatus,updateJob,deleteJob};
+module.exports = {createJob, getDashboard, getJobApplications, updateApplicationStatus, updateJob, deleteJob};

@@ -1,5 +1,5 @@
-const SubAdminRepository = require("../Repositories/SubAdminRepository");
-const AdminUserRepository = require("../Repositories/AdminUserRepository");
+const SubAdminRepository = require("../repositories/SubAdminRepository");
+const AdminUserRepository = require("../repositories/AdminUserRepository");
 const AuditLogService = require("./AuditLogService");
 
 class SubAdminService {

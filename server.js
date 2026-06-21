@@ -10,4 +10,4 @@ app.listen(PORT, () => {
     console.log(`Swagger Docs http://localhost:${PORT}/api/admin/docs`);
 });
 
-require("./Utils/SaveDummyData")();
+// require("./Utils/SaveDummyData")();

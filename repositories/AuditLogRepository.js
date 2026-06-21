@@ -1,11 +1,19 @@
-const AdminAuditLog = require("../Models/AuditLog");
+const AdminAuditLog = require("../models/AuditLog");
 
 class AuditLogRepository {
     async create(logData) {
         return await AdminAuditLog.create(logData);
     }
 
-    async findAndCountAll({page = 1, limit = 20, module = "", action = "", actorEmail = "", fromDate = "", toDate = ""}) {
+    async findAndCountAll({
+                              page = 1,
+                              limit = 20,
+                              module = "",
+                              action = "",
+                              actorEmail = "",
+                              fromDate = "",
+                              toDate = ""
+                          }) {
         const skip = (page - 1) * limit;
 
         const filter = {};

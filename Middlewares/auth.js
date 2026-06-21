@@ -1,25 +1,61 @@
 const jwt = require("jsonwebtoken");
-const SubAdmin = require("../Models/SubAdmin");
+const SubAdmin = require("../models/SubAdmin");
+const {HttpStatusCode} = require("axios");
+const JwtService = require("../Services/JwtService");
 
-/**
- * Middleware to verify JWT token and authenticate user
- */
-exports.isAuthenticated = (req, res, next) => {
+const Student = require("../models/StudentSignup");
+const jwtService = null;
+
+async function authenticate(req, res, next) {
     try {
-        const token =
-            req.cookies?.token ||
-            req.headers?.authorization?.replace("Bearer ", "");
+        const authHeader = req.headers.authorization;
 
-        if (!token) {
-            return res.status(401).json({success: false, message: "Token missing"});
+        if (!authHeader?.startsWith("Bearer ")) {
+            return res.status(401).json({
+                success: false,
+                code: "TOKEN_MISSING",
+                message: "Authentication token is required",
+            });
         }
 
-        req.user = jwt.verify(token, process.env.JWT_SECRET);
+        const token = authHeader.split(" ")[1];
+
+        const result = jwtService.verifyToken(
+            token,
+            "AUTHENTICATION"
+        );
+
+        if (result.code !== "SUCCESS") {
+            return res.status(401).json({
+                success: false,
+                code: result.code,
+                message: result.message,
+            });
+        }
+
+        const user = await Student.findById(result.payload.userId);
+
+        if (!user) {
+            return res.status(404).json({
+                success: false,
+                code: "USER_NOT_FOUND",
+                message: "User does not exist",
+            });
+        }
+
+        req.user = user;
+
         next();
-    } catch (error) {
-        return res.status(401).json({success: false, message: "Invalid token"});
+    } catch (err) {
+        console.error(err);
+
+        return res.status(500).json({
+            success: false,
+            code: "INTERNAL_SERVER_ERROR",
+            message: "Something went wrong",
+        });
     }
-};
+}
 
 /**
  * Middleware to restrict access to Student accounts only

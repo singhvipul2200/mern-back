@@ -2,7 +2,6 @@ const mongoose = require("mongoose");
 
 const studentDetailsSchema = new mongoose.Schema(
     {
-        // Reference to StudentSignup
         student: {
             type: mongoose.Schema.Types.ObjectId,
             ref: "StudentSignup",
@@ -10,11 +9,13 @@ const studentDetailsSchema = new mongoose.Schema(
             unique: true,
         },
 
-        // =====================================
-        // PERSONAL DETAILS
-        // =====================================
-        personalDetails: {
+        personal: {
             type: {
+                country: {
+                    type: String,
+                    required: true,
+                },
+
                 dateOfBirth: {
                     type: String,
                     required: true,
@@ -39,18 +40,16 @@ const studentDetailsSchema = new mongoose.Schema(
                 currentAddress: {
                     state: {type: String, required: true},
                     city: {type: String, required: true},
-                    pincode: {type: String, required: true},
+                    postalCode: {type: String, required: true},
                     fullAddress: {type: String, required: true},
                 },
 
                 permanentAddress: {
                     state: {type: String, required: true},
                     city: {type: String, required: true},
-                    pincode: {type: String, required: true},
+                    postalCode: {type: String, required: true},
                     fullAddress: {type: String, required: true},
                 },
-
-                nationality: {type: String, required: true},
 
                 maritalStatus: {
                     type: String,
@@ -68,25 +67,14 @@ const studentDetailsSchema = new mongoose.Schema(
             }
         },
 
-        // =====================================
-        // EDUCATION
-        // =====================================
-        educationDetails: {
+        education: {
             type: {
                 highestQualification: {
                     type: String,
-                    enum: [
-                        "10th",
-                        "12th",
-                        "Diploma",
-                        "Undergraduate",
-                        "Postgraduate",
-                        "Doctorate",
-                    ],
                     required: true,
                 },
 
-                collegeName: {type: String, required: true},
+                college: {type: String, required: true},
 
                 collegeState: {type: String, required: true},
 
@@ -94,31 +82,25 @@ const studentDetailsSchema = new mongoose.Schema(
 
                 yearOfPassing: {type: Number, required: true},
             },
-
-            // =====================================
-            // EXPERIENCE
-            // =====================================
-
-            currentEmploymentStatus: {
-                type: String,
-                enum: ["Employed", "Unemployed", "Student"],
-                required: true,
-            },
-
-            hasProfessionalExperience: {
-                type: Boolean,
-                default: false,
-            },
-
-            totalWorkExperience: {
-                type: String,
-                enum: ["Internship", "Fresher", "1 Years", "2 Years", "3 Years", "4+ Years"],
-            }
         },
 
-        // =====================================
-        // CAREER PREFERENCES
-        // =====================================
+        experience: {
+            type: {
+                employmentStatus: {
+                    type: String,
+                    enum: ["EMPLOYED", "UNEMPLOYED", "INTERN"]
+                },
+                hasFullTimeExperience: {
+                    type: Boolean,
+                    required: true,
+                },
+                workExperience: {
+                    type: String,
+                    required: true,
+                }
+            },
+        },
+
         careerDetails: {
             type: {
                 preferredJobRoles: [{type: String, required: true}],
@@ -127,24 +109,24 @@ const studentDetailsSchema = new mongoose.Schema(
 
                 workMode: {
                     type: String,
-                    enum: ["Remote", "On-site", "Hybrid"],
+                    enum: ["REMOTE", "ONSITE", "HYBRID"],
                 },
 
                 preferredLocations: [{type: String, required: true}],
 
                 willingToRelocate: {
                     type: String,
-                    enum: ["Yes", "No", "Maybe"],
+                    enum: ["YES", "NO", "MAYBE"],
                     required: true,
                 },
 
                 preferredShift: {
                     type: String,
-                    enum: ["Day", "Night", "Rotational"],
+                    enum: ["DAY", "NIGHT", "ROTATIONAL"],
                     required: true,
                 },
 
-                expectedSalaryCTC: {type: Number, required: true},
+                expectedSalary: {type: Number, required: true},
 
                 salaryCurrency: {
                     type: String,
@@ -169,41 +151,19 @@ const studentDetailsSchema = new mongoose.Schema(
             }
         },
 
-        // =====================================
-        // APPLICATION STATUS
-        // =====================================
-
         applicationStatus: {
             type: String,
-            enum: ["Pending", "Under Review", "Approved", "Rejected"],
-            default: "Pending",
+            enum: ["PENDING", "UNDER_REVIEW", "APPROVED", "REJECTED"],
+            default: "PENDING",
         },
 
         recruiterComment: String,
 
-        // =====================================
-        // MEMBERSHIP
-        // =====================================
-
-        registrationNumber: {
-            type: String,
-            unique: true,
-            sparse: true,
-        },
-
-        registrationDate: Date,
-
-        membershipValidUntil: Date,
-
         accountStatus: {
             type: String,
-            enum: ["Active", "Expired", "Disabled"],
-            default: "Active",
+            enum: ["ACTIVE", "EXPIRED", "DISABLED"],
+            default: "ACTIVE",
         },
-
-        // =====================================
-        // JOB APPLICATIONS
-        // =====================================
 
         appliedJobs: [
             {
@@ -234,10 +194,6 @@ const studentDetailsSchema = new mongoose.Schema(
                 feedbackFromRecruiter: String,
             },
         ],
-
-        // =====================================
-        // PROFILE STATUS
-        // =====================================
 
         profileCompleted: {
             type: Boolean,

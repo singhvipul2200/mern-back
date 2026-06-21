@@ -1,9 +1,9 @@
-const RecruiterDetail = require("../Models/RecruiterDetail");
-const AdminUser = require("../Models/AdminUser");
+const SubAdminDetail = require("../models/SubAdmin");
+const AdminUser = require("../models/AdminUser");
 
-class RecruiterRepository {
+class SubAdminRepository {
     async findAll(filter = {}, populate = true) {
-        let query = RecruiterDetail.find(filter);
+        let query = SubAdminDetail.find(filter);
         if (populate) {
             query = query.populate("adminUser").populate("createdBy", "fullName email");
         }
@@ -11,7 +11,7 @@ class RecruiterRepository {
     }
 
     async findById(id, populate = true) {
-        let query = RecruiterDetail.findById(id);
+        let query = SubAdminDetail.findById(id);
         if (populate) {
             query = query.populate("adminUser").populate("createdBy", "fullName email");
         }
@@ -19,31 +19,31 @@ class RecruiterRepository {
     }
 
     async findByAdminUserId(adminUserId, populate = true) {
-        let query = RecruiterDetail.findOne({adminUser: adminUserId});
+        let query = SubAdminDetail.findOne({adminUser: adminUserId});
         if (populate) {
             query = query.populate("adminUser").populate("createdBy", "fullName email");
         }
         return await query;
     }
 
-    async create(recruiterData) {
-        return await RecruiterDetail.create(recruiterData);
+    async create(subAdminData) {
+        return await SubAdminDetail.create(subAdminData);
     }
 
     async update(id, updateData) {
-        return await RecruiterDetail.findByIdAndUpdate(id, updateData, {new: true})
+        return await SubAdminDetail.findByIdAndUpdate(id, updateData, {new: true})
             .populate("adminUser")
             .populate("createdBy", "fullName email");
     }
 
     async delete(id) {
-        const detail = await RecruiterDetail.findById(id);
+        const detail = await SubAdminDetail.findById(id);
         if (detail) {
             await AdminUser.findByIdAndDelete(detail.adminUser);
-            return await RecruiterDetail.findByIdAndDelete(id);
+            return await SubAdminDetail.findByIdAndDelete(id);
         }
         return null;
     }
 }
 
-module.exports = new RecruiterRepository();
+module.exports = new SubAdminRepository();

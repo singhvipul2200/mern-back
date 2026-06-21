@@ -1,5 +1,5 @@
-const StudentSignup = require("../Models/student.model");
-const StudentDetails = require("../Models/studentDetails");
+const StudentSignup = require("../models/student.model");
+const StudentDetails = require("../models/studentDetails");
 
 const deriveAccountCreationStatus = (profile) => {
     if (!profile || !profile.profileCompleted) return "Draft";
