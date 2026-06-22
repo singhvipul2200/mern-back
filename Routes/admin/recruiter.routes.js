@@ -8,6 +8,7 @@ const {
     createRecruiterSchema,
     updateRecruiterSchema,
     toggleStatusSchema,
+    updateRecruiterPermissionsSchema,
 } = require("../../Validations/admin.validation");
 
 // Strictly restricted to SUPER_ADMIN
@@ -20,5 +21,6 @@ router.post("/", validateRequest(createRecruiterSchema), RecruiterController.cre
 router.put("/:id", validateRequest(updateRecruiterSchema), RecruiterController.updateRecruiter);
 router.delete("/:id", RecruiterController.deleteRecruiter);
 router.put("/:id/status", validateRequest(toggleStatusSchema), RecruiterController.toggleStatus);
+router.put("/:id/permissions", validateRequest(updateRecruiterPermissionsSchema), RecruiterController.updatePermissions);
 
 module.exports = router;

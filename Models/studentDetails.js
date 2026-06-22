@@ -235,10 +235,6 @@ const studentDetailsSchema = new mongoose.Schema(
             },
         ],
 
-        // =====================================
-        // PROFILE STATUS
-        // =====================================
-
         profileCompleted: {
             type: Boolean,
             default: false,

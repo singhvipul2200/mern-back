@@ -2,10 +2,12 @@ const mongoose = require("mongoose");
 
 const studentSchema = new mongoose.Schema(
     {
-        fullName: {
+        name: {
             type: String,
             required: true,
-            trim: true,
+            minlength: 3,
+            maxlength: 50,
+            trim: true
         },
 
         email: {
@@ -14,26 +16,55 @@ const studentSchema = new mongoose.Schema(
             unique: true,
             lowercase: true,
             trim: true,
+            maxlength: 250,
         },
 
         password: {
             type: String,
             required: true,
+            minlength: 8,
+            maxlength: 128,
         },
 
-        accountType: {
+        active: {
+            type: Boolean,
+            default: false,
+        },
+
+        failedPasswordAttempts: {
+            type: Number,
+            default: 0,
+        },
+
+        loginAllowed: {
+            type: Boolean,
+            default: true,
+        },
+
+        loginAllowedAt: {
+            type: Date,
+            default: 0,
+        },
+
+        locked: {
+            type: Boolean,
+            default: false,
+        },
+
+        profileCompleted: {
+            type: Boolean,
+            default: false,
+        },
+
+        applicationStatus: {
             type: String,
-            enum: ["ADMIN", "STUDENT", "INSTRUCTOR"],
-            default: "STUDENT",
+            enum: ["ACTIVE", "PENDING_REVIEW", "PENDING_PAYMENT", "REJECTED"],
+            default: "PENDING_REVIEW",
         },
 
         details: {
             type: mongoose.Schema.Types.ObjectId,
             ref: "StudentDetails",
-        },
-
-        token: {
-            type: String,
         },
 
         subscription: {
@@ -67,10 +98,6 @@ const studentSchema = new mongoose.Schema(
                 },
             },
             default: null,
-            required: false,
-        },
-        resetPasswordExpires: {
-            type: Date,
         },
     },
     {

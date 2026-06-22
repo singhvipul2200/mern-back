@@ -1,11 +1,11 @@
 const mongoose = require("mongoose");
 
 const jobPostingSchema = new mongoose.Schema({
-    title: {
+    jobTitle: {
         type: String,
         required: true
     },
-    department: {
+    Department: {
         type: String,
         required: true,
         enum: ["HR", "technical", "nontechnical"],

@@ -1,15 +1,12 @@
-const errorHandler = (err, req, res, next) => {
-    if (!err) {
-        return next();
-    }
+function ErrorHandler(err, req, res, next) {
+    if (!err) next();
 
-    const statusCode = err.statusCode || err.status || 500;
-    const message = err.message || "Internal server error occurred";
-
-    return res.status(statusCode).json({
+    res.status(err.statusCode || 500).json({
         success: false,
-        message,
+        message: err.message || "Internal Server Error",
+        errors: err.errors,
+        code: err.code || "INTERNAL_SERVER_ERROR",
     });
-};
+}
 
-module.exports = errorHandler;
+module.exports = ErrorHandler;
