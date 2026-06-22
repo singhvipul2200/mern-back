@@ -2,7 +2,7 @@
 const express = require("express");
 const router = express.Router();
 const {getAllJobs, getJobById} = require("../Controllers/JobController.HR");
-const {isAuthenticated} = require("../Middlewares/adminAuth");
+const {isAuthenticated: isHRAuthenticated} = require("../Middlewares/adminAuth");
 const {authorizeRoles} = require("../Middlewares/rbac");
 const {verifyRecruiterPermission} = require("../Middlewares/recruiterPermissions");
 const {
@@ -11,7 +11,7 @@ const {
     getJobApplications,
     updateApplicationStatus,
     updateJob,
-    deleteJob
+    deleteJob,
 } = require("../Controllers/HRController");
 const {
     companyEnquiry,

@@ -355,43 +355,99 @@
  */
 
 // ─────────────────────────────────────────────
-// SEGMENT 4 — HR JOBS (Public)
+// SEGMENT 4 — HR JOBS
 // ─────────────────────────────────────────────
 
 /**
  * @swagger
- * /hr/jobs:
+ * /api/hr/jobs:
  *   get:
- *     summary: Get all active job listings (public)
+ *     summary: Get all job listings with search, filters, sorting & pagination (public)
  *     tags: [HR Jobs (Public)]
+ *     parameters:
+ *       - name: page
+ *         in: query
+ *         schema: { type: integer, default: 1 }
+ *         description: Page number
+ *       - name: limit
+ *         in: query
+ *         schema: { type: integer, default: 10 }
+ *         description: Results per page (max 100)
+ *       - name: search
+ *         in: query
+ *         schema: { type: string }
+ *         description: Search across jobTitle, Department, Location, SkillsRequired
+ *       - name: status
+ *         in: query
+ *         schema: { type: string, enum: [Active, inactive, Closed] }
+ *         description: Filter by job status
+ *       - name: employmentType
+ *         in: query
+ *         schema: { type: string, enum: [fulltime, parttime, internship] }
+ *         description: Filter by employment type
+ *       - name: location
+ *         in: query
+ *         schema: { type: string }
+ *         description: Filter by location (partial match)
+ *       - name: sortBy
+ *         in: query
+ *         schema: { type: string, enum: [jobTitle, PostedOn, TotalVacancies, Location], default: PostedOn }
+ *         description: Field to sort by
+ *       - name: sortOrder
+ *         in: query
+ *         schema: { type: string, enum: [asc, desc], default: desc }
+ *         description: Sort direction
  *     responses:
  *       200:
- *         description: List of job postings
+ *         description: Paginated job listings
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 success: { type: boolean, example: true }
+ *                 data:
+ *                   type: object
+ *                   properties:
+ *                     jobs: { type: array, items: { $ref: '#/components/schemas/HRJobPosting' } }
+ *                     total: { type: integer, example: 56 }
+ *                     page: { type: integer, example: 1 }
+ *                     limit: { type: integer, example: 10 }
+ *                     totalPages: { type: integer, example: 6 }
+ */
+
+/**
+ * @swagger
+ * /api/hr/jobs/{id}:
+ *   get:
+ *     summary: Get a single job by ID (public)
+ *     tags: [HR Jobs (Public)]
+ *     parameters:
+ *       - name: id
+ *         in: path
+ *         required: true
+ *         schema: { type: string }
+ *     responses:
+ *       200:
+ *         description: Job details
  *         content:
  *           application/json:
  *             schema:
  *               type: object
  *               properties:
  *                 success: { type: boolean }
- *                 data:
- *                   type: array
- *                   items:
- *                     type: object
- *                     properties:
- *                       _id: { type: string }
- *                       jobTitle: { type: string }
- *                       Department: { type: string, enum: [HR, technical, nontechnical] }
- *                       Location: { type: string }
- *                       EmploymentType: { type: string, enum: [fulltime, parttime, internship] }
- *                       ExperienceRequired: { type: string }
- *                       TotalVacancies: { type: integer }
- *                       JobDescription: { type: string }
- *                       SkillsRequired: { type: array, items: { type: string } }
- *                       JobStatus: { type: string, enum: [Active, inactive, Closed] }
- *                       PostedOn: { type: string, format: date-time }
+ *                 data: { $ref: '#/components/schemas/HRJobPosting' }
+ *       404:
+ *         description: Job not found
+ */
+
+/**
+ * @swagger
+ * /api/hr/api/jobs:
  *   post:
- *     summary: Create a new job posting (HR only)
+ *     summary: Create a new job posting (HR protected)
  *     tags: [HR Jobs (Public)]
+ *     security: [{ bearerAuth: [] }]
  *     requestBody:
  *       required: true
  *       content:
@@ -402,9 +458,9 @@
  *             properties:
  *               jobTitle: { type: string, example: Frontend Developer }
  *               Department: { type: string, enum: [HR, technical, nontechnical] }
- *               Location: { type: string, example: "Bangalore, India" }
+ *               Location: { type: string, example: Bangalore }
  *               EmploymentType: { type: string, enum: [fulltime, parttime, internship] }
- *               ExperienceRequired: { type: string, example: "2 - 4 Years" }
+ *               ExperienceRequired: { type: string, example: "2-4 years" }
  *               TotalVacancies: { type: integer, example: 5 }
  *               TotalClientCompanies: { type: integer, example: 3 }
  *               JobDescription: { type: string }
@@ -413,14 +469,56 @@
  *     responses:
  *       201:
  *         description: Job posted successfully
+ *       400:
+ *         description: Validation error — missing required field
+ *       401:
+ *         description: Unauthorized
  */
 
 /**
  * @swagger
- * /hr/jobs/{id}:
- *   get:
- *     summary: Get job details by ID (public)
+ * /api/hr/api/jobs/{id}:
+ *   put:
+ *     summary: Update a job posting (HR protected — owner only, with status workflow validation)
  *     tags: [HR Jobs (Public)]
+ *     security: [{ bearerAuth: [] }]
+ *     parameters:
+ *       - name: id
+ *         in: path
+ *         required: true
+ *         schema: { type: string }
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             type: object
+ *             properties:
+ *               jobTitle: { type: string }
+ *               Department: { type: string, enum: [HR, technical, nontechnical] }
+ *               Location: { type: string }
+ *               EmploymentType: { type: string, enum: [fulltime, parttime, internship] }
+ *               JobStatus:
+ *                 type: string
+ *                 enum: [Active, inactive, Closed]
+ *                 description: |
+ *                   Allowed transitions:
+ *                   - Active → inactive
+ *                   - inactive → Active or Closed
+ *                   - Closed → (none)
+ *     responses:
+ *       200:
+ *         description: Job updated successfully
+ *       400:
+ *         description: Invalid status transition
+ *       403:
+ *         description: Forbidden — not your job
+ *       404:
+ *         description: Job not found
+ *   delete:
+ *     summary: Delete a job posting (HR protected — owner only, Closed jobs cannot be deleted)
+ *     tags: [HR Jobs (Public)]
+ *     security: [{ bearerAuth: [] }]
  *     parameters:
  *       - name: id
  *         in: path
@@ -428,9 +526,96 @@
  *         schema: { type: string }
  *     responses:
  *       200:
- *         description: Single job object
+ *         description: Job deleted successfully
+ *       400:
+ *         description: Closed jobs cannot be deleted
+ *       403:
+ *         description: Forbidden — not your job
  *       404:
  *         description: Job not found
+ */
+
+/**
+ * @swagger
+ * /api/hr/api/dashboard:
+ *   get:
+ *     summary: HR recruiter dashboard — own jobs + application stats (HR protected)
+ *     tags: [HR Jobs (Public)]
+ *     security: [{ bearerAuth: [] }]
+ *     responses:
+ *       200:
+ *         description: Dashboard metrics and jobs list
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 success: { type: boolean }
+ *                 data:
+ *                   type: object
+ *                   properties:
+ *                     metrics:
+ *                       type: object
+ *                       properties:
+ *                         totalJobPosts: { type: integer }
+ *                         activeJobPosts: { type: integer }
+ *                         totalCandidatesApplied: { type: integer }
+ *                         pendingInterview: { type: integer }
+ *                         interviewCompleted: { type: integer }
+ *                     jobs: { type: array, items: { $ref: '#/components/schemas/HRJobPosting' } }
+ */
+
+/**
+ * @swagger
+ * /api/hr/api/jobs/{id}/applications:
+ *   get:
+ *     summary: Get all applications for a specific job (HR protected — owner only)
+ *     tags: [HR Jobs (Public)]
+ *     security: [{ bearerAuth: [] }]
+ *     parameters:
+ *       - name: id
+ *         in: path
+ *         required: true
+ *         schema: { type: string }
+ *     responses:
+ *       200:
+ *         description: Job applications with stats
+ *       403:
+ *         description: Forbidden
+ *       404:
+ *         description: Job not found
+ */
+
+/**
+ * @swagger
+ * /api/hr/api/applications/{appId}/status:
+ *   put:
+ *     summary: Update application status (HR protected — only for own job applications)
+ *     tags: [HR Jobs (Public)]
+ *     security: [{ bearerAuth: [] }]
+ *     parameters:
+ *       - name: appId
+ *         in: path
+ *         required: true
+ *         schema: { type: string }
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             type: object
+ *             required: [status]
+ *             properties:
+ *               status:
+ *                 type: string
+ *                 enum: [Pending Review, Shortlisted, Interview Scheduled, Rejected]
+ *     responses:
+ *       200:
+ *         description: Application status updated
+ *       400:
+ *         description: Invalid status value
+ *       403:
+ *         description: Forbidden
  */
 
 // ─────────────────────────────────────────────
