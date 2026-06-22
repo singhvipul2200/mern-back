@@ -69,45 +69,50 @@ const createJob = async (req, res) => {
 
 
 const getAllJobs = async (req, res) => {
-    const page = Number(req.query.page) || 1;
-
-    if (page <= 0) {
-        return res.status(400).json({
-            success: false,
-            message: `Page ${page} not found`,
-        });
-    }
-
     try {
-        const count = await JobPosting.countDocuments();
+        const page = Math.max(1, Number(req.query.page) || 1);
+        const limit = Math.min(100, Math.max(1, Number(req.query.limit) || 10));
+        const skip = (page - 1) * limit;
 
-        const jobs = await JobPosting.find()
-            .skip((page - 1) * 10)
-            .limit(10);
+        const { search, status, employmentType, location, sortBy = "PostedOn", sortOrder = "desc" } = req.query;
 
-        const prev = page === 1
-            ? null
-            : `/public/jobs?page=${page - 1}`;
+        // Build filter
+        const filter = {};
+        if (status) filter.JobStatus = status;
+        if (employmentType) filter.EmploymentType = employmentType;
+        if (location) filter.Location = { $regex: location, $options: "i" };
+        if (search) {
+            filter.$or = [
+                { jobTitle: { $regex: search, $options: "i" } },
+                { Department: { $regex: search, $options: "i" } },
+                { Location: { $regex: search, $options: "i" } },
+                { SkillsRequired: { $regex: search, $options: "i" } },
+            ];
+        }
 
-        const next = page * 10 >= count
-            ? null
-            : `/public/jobs?page=${page + 1}`;
+        // Allowed sort fields
+        const allowedSortFields = { jobTitle: 1, PostedOn: 1, TotalVacancies: 1, Location: 1 };
+        const sortField = allowedSortFields[sortBy] !== undefined ? sortBy : "PostedOn";
+        const sort = { [sortField]: sortOrder === "asc" ? 1 : -1 };
+
+        const [jobs, total] = await Promise.all([
+            JobPosting.find(filter).sort(sort).skip(skip).limit(limit),
+            JobPosting.countDocuments(filter),
+        ]);
 
         return res.status(200).json({
             success: true,
             message: "Jobs retrieved successfully",
-            prev,
-            next,
-            totalJobs: count,
-            count: jobs.length,
-            jobs,
+            data: {
+                jobs,
+                total,
+                page,
+                limit,
+                totalPages: Math.ceil(total / limit),
+            },
         });
     } catch (error) {
-        console.log("Error retrieving jobs:", error);
-        return res.status(500).json({
-            success: false,
-            message: error.message,
-        });
+        return res.status(500).json({ success: false, message: error.message });
     }
 };
 
