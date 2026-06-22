@@ -1,3 +1,10 @@
 node_modules/
 .env
 Utils/seedAdmin.js
+
+# Documentation files (internal use only - don't commit to repo)
+RECRUITER_MODULE_README.md
+NOTIFICATION_SUMMARY.md
+API_ENDPOINTS_SUMMARY.md
+IMPLEMENTATION_CHECKLIST.md
+QUICK_START.md

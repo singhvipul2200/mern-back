@@ -193,6 +193,27 @@ const updateSupportSchema = Joi.object({
   }).optional(),
 });
 
+const updateRecruiterPermissionsSchema = Joi.object({
+  permissions: Joi.object({
+    jobManagement: Joi.object({
+      canCreate: Joi.boolean().optional(),
+      canEdit: Joi.boolean().optional(),
+      canDelete: Joi.boolean().optional(),
+      canPublish: Joi.boolean().optional(),
+    }).optional(),
+    candidateManagement: Joi.object({
+      canView: Joi.boolean().optional(),
+      canUpdateStatus: Joi.boolean().optional(),
+      canExport: Joi.boolean().optional(),
+      canScheduleInterview: Joi.boolean().optional(),
+    }).optional(),
+    analytics: Joi.object({
+      canViewStats: Joi.boolean().optional(),
+      canExportReports: Joi.boolean().optional(),
+    }).optional(),
+  }).required(),
+});
+
 module.exports = {
   loginSchema,
   changePasswordSchema,
@@ -212,6 +233,7 @@ module.exports = {
   websiteMetricsSchema,
   createRecruiterSchema,
   updateRecruiterSchema,
+  updateRecruiterPermissionsSchema,
   createSupportSchema,
   updateSupportSchema,
 };
