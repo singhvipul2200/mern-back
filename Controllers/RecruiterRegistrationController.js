@@ -3,8 +3,8 @@ const RecruiterRegistrationService = require("../Services/RecruiterRegistrationS
 class RecruiterRegistrationController {
     async submitRegistration(req, res) {
         try {
-            //added
-            console.log("REQ BODY =", req.body);
+
+            // console.log("REQ BODY =", req.body);
             const registration = await RecruiterRegistrationService.submitRegistration(req.body);
             return res.status(201).json({
                 success: true,
