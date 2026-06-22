@@ -1,6 +1,6 @@
-const AdminUser = require("../models/AdminUser");
-const WebsiteMetrics = require("../models/WebsiteMetric");
-const RegistrationSettings = require("../models/RegistrationSetting");
+const AdminUser = require("../Models/AdminUser");
+const WebsiteMetrics = require("../Models/WebsiteMetric");
+const RegistrationSettings = require("../Models/RegistrationSetting");
 
 async function saveDummyData() {
     await saveDummyAdmin();
@@ -69,8 +69,8 @@ async function saveDummySettings() {
     });
 }
 
-const JobPosting = require("../models/JobPostingmodel.HR");
-const HrAccount = require("../models/HR.Account");
+const JobPosting = require("../Models/JobPostingmodel.HR");
+const HrAccount = require("../Models/HR.Account");
 
 async function saveDummyJobs() {
 

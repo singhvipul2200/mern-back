@@ -1,4 +1,4 @@
-const {AccountCreationRepository} = require("../repositories/AccountCreationRepository");
+const {AccountCreationRepository} = require("../Repositories/AccountCreationRepository");
 
 class AccountCreationService {
     async getAccounts(params) {

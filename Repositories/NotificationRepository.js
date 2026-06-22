@@ -1,4 +1,4 @@
-const AdminNotification = require("../models/Notification");
+const AdminNotification = require("../Models/Notification");
 
 class NotificationRepository {
     async create(notificationData) {

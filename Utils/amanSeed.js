@@ -8,7 +8,7 @@ dotenv.config();
 const connectDB = require("../Config/db");
 
 // Models import
-const AdminUser = require("../models/AdminUser");
+const AdminUser = require("../Models/AdminUser");
 
 
 const seedDatabase = async () => {

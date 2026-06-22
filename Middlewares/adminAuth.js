@@ -1,5 +1,5 @@
 const jwt = require("jsonwebtoken");
-const AdminUserRepository = require("../repositories/AdminUserRepository");
+const AdminUserRepository = require("../Repositories/AdminUserRepository");
 
 const isAuthenticated = async (req, res, next) => {
     try {

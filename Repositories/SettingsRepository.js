@@ -1,5 +1,5 @@
-const RegistrationSetting = require("../models/RegistrationSetting");
-const WebsiteMetric = require("../models/WebsiteMetric");
+const RegistrationSetting = require("../Models/RegistrationSetting");
+const WebsiteMetric = require("../Models/WebsiteMetric");
 
 class SettingsRepository {
     async getRegistrationSetting() {

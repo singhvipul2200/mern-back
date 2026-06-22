@@ -1,4 +1,4 @@
-const StudentDetails = require('../models/studentDetails');
+const StudentDetails = require('../Models/studentDetails');
 
 class StudentDetailsRepository {
     async findById(id) {

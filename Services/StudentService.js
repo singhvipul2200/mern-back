@@ -1,9 +1,9 @@
-const StudentRepo = require("../repositories/StudentRepository");
+const StudentRepo = require("../Repositories/StudentRepository");
 const PaymentService = require("../Services/PaymentService");
-const PaymentRepository = require("../repositories/PaymentRepository");
-const RegistrationSettings = require("../models/RegistrationSetting");
+const PaymentRepository = require("../Repositories/PaymentRepository");
+const RegistrationSettings = require("../Models/RegistrationSetting");
 const validatePersonalDetails = require("../Validations/validatePersonalDetails");
-const StudentDetailsRepository = require("../repositories/StudentDetailsRepository");
+const StudentDetailsRepository = require("../Repositories/StudentDetailsRepository");
 const crypto = require("crypto");
 const {HttpStatusCode} = require("axios");
 const AppError = require("../errors/AppError");
@@ -389,7 +389,7 @@ class StudentService {
             linkedinProfile,
             portfolioWebsite,
         };
-        
+
         await details.save();
         student.profileCompleted = true;
         await student.save();

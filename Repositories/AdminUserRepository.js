@@ -1,4 +1,4 @@
-const AdminUser = require("../models/AdminUser");
+const AdminUser = require("../Models/AdminUser");
 
 class AdminUserRepository {
     async findByEmail(email) {

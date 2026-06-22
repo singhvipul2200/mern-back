@@ -1,4 +1,4 @@
-const JobPosting = require("../models/JobPostingmodel.HR");
+const JobPosting = require("../Models/JobPostingmodel.HR");
 
 const createJob = async (req, res) => {
     try {

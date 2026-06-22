@@ -1,4 +1,4 @@
-const AdminAuditLog = require("../models/AuditLog");
+const AdminAuditLog = require("../Models/AuditLog");
 
 class AuditLogRepository {
     async create(logData) {

@@ -1,5 +1,5 @@
-const EnquiryRepository = require("../repositories/EnquiryRepository");
-const AdminUserRepository = require("../repositories/AdminUserRepository");
+const EnquiryRepository = require("../Repositories/EnquiryRepository");
+const AdminUserRepository = require("../Repositories/AdminUserRepository");
 const NotificationService = require("./NotificationService");
 const AuditLogService = require("./AuditLogService");
 
@@ -102,7 +102,7 @@ class EnquiryService {
     }
 
     async mockCreateEnquiry(enquiryData) {
-        const CompanyEnquiryModel = require("../models/CompanyEnquiry");
+        const CompanyEnquiryModel = require("../Models/CompanyEnquiry");
         return await CompanyEnquiryModel.create(enquiryData);
     }
 }
