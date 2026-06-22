@@ -1,124 +1,129 @@
-const jwt = require("jsonwebtoken");
-const bcrypt = require("bcrypt");
-const AdminUserRepository = require("../Repositories/AdminUserRepository");
-const SubAdminRepository = require("../Repositories/SubAdminRepository");
+const StudentService = require('../Services/StudentService');
+const OtpService = require('../Services/OtpService');
+const JwtService = require('../Services/JwtService');
+const SingUpResponse = require('../Response/SingupResponse');
+const bcrypt = require('bcrypt');
+const AppError = require('../errors/AppError');
+const {HttpStatusCode} = require("axios");
+const AuthResponse = require('../Response/AuthRes');
+const getLocalDateTime = require('../Utils/localDateTime');
+const TokenType = require('../Utils/TokenType');
 
 class AuthService {
-    generateTokens(adminUser) {
-        const accessToken = jwt.sign(
-            {
-                id: adminUser._id,
-                email: adminUser.email,
-                role: adminUser.role,
-                fullName: adminUser.fullName,
-            },
-            process.env.JWT_SECRET,
-            {expiresIn: "1h"}
-        );
+    async signup(name, email, password) {
+        const hashedPass = await bcrypt.hash(password, 12);
+        let student = await StudentService.findByEmail(email);
 
-        const refreshToken = jwt.sign(
-            {id: adminUser._id},
-            process.env.JWT_REFRESH_SECRET,
-            {expiresIn: "7d"}
-        );
+        if (student && student.active) {
+            throw new AppError("Student already exists", HttpStatusCode.Conflict, "CONFLICT");
+        }
 
-        return {accessToken, refreshToken};
+        if (student) {
+            student.name = name;
+            student.password = hashedPass;
+            student = await student.save();
+        }
+
+        student = student ?? await StudentService.save({
+            name, email, password: hashedPass,
+        });
+
+        const otp = await OtpService.generateOtp(email);
+        console.log("Otp: ", otp);
+
+        return new SingUpResponse(student);
     }
 
-    async login({email, password}) {
-        const adminUser = await AdminUserRepository.findByEmail(email);
-        if (!adminUser) {
-            throw new Error("Invalid email or password");
+    async login(email, password, res) {
+        const student = await StudentService.findByEmail(email);
+
+        if (!student) {
+            throw new AppError("User not registered", HttpStatusCode.NotFound, "NOT_REGISTERED");
         }
 
-        if (adminUser.status === "Inactive") {
-            throw new Error("Account is inactive. Please contact system administrator.");
+        if (!student.active) {
+            throw new AppError("Please verify your email", HttpStatusCode.Forbidden, "INACTIVE");
         }
 
-        // If sub-admin, check validity expiry
-        if (adminUser.role === "SUB_ADMIN") {
-            const subAdminDetail = await SubAdminRepository.findByAdminUserId(adminUser._id);
-            if (subAdminDetail && subAdminDetail.expiryDate < new Date()) {
-                throw new Error("Sub-admin account has expired");
-            }
+        if (student.locked) {
+            throw new AppError("Your account is locked", HttpStatusCode.Locked, "LOCKED");
         }
 
-        const isMatch = await adminUser.comparePassword(password);
+        if (student.loginAllowedAt && student.loginAllowedAt.getTime() <= Date.now()) {
+            student.loginAllowed = true;
+            student.loginAllowedAt = null;
+            student.failedPasswordAttempts = 0;
+            await student.save();
+        }
+
+        if (!student.loginAllowed) {
+            throw new AppError(
+                `Too many failed attempts. Try again after ${getLocalDateTime(student.loginAllowedAt)}`,
+                HttpStatusCode.Forbidden,
+                "LOGIN_BLOCKED"
+            );
+        }
+
+        const isMatch = await bcrypt.compare(password, student.password);
+
         if (!isMatch) {
-            throw new Error("Invalid email or password");
-        }
+            student.failedPasswordAttempts++;
 
-        const tokens = this.generateTokens(adminUser);
-
-        // Save refresh token to db
-        adminUser.refreshToken = tokens.refreshToken;
-        adminUser.lastLogin = new Date();
-        await adminUser.save();
-
-        const userData = adminUser.toObject();
-        delete userData.password;
-        delete userData.refreshToken;
-
-        return {user: userData, ...tokens};
-    }
-
-    async logout(adminUserId) {
-        await AdminUserRepository.update(adminUserId, {refreshToken: null});
-    }
-
-    async refresh(refreshToken) {
-        try {
-            const decoded = jwt.verify(refreshToken, process.env.JWT_REFRESH_SECRET);
-            const adminUser = await AdminUserRepository.findById(decoded.id);
-
-            if (!adminUser || adminUser.refreshToken !== refreshToken) {
-                throw new Error("Invalid refresh token");
+            if (student.failedPasswordAttempts >= 10) {
+                student.loginAllowed = false;
+                student.loginAllowedAt = new Date(Date.now() + 60 * 60000);
             }
 
-            if (adminUser.status === "Inactive") {
-                throw new Error("Account is inactive");
-            }
+            await student.save();
 
-            // Check subadmin expiry
-            if (adminUser.role === "SUB_ADMIN") {
-                const subAdminDetail = await SubAdminRepository.findByAdminUserId(adminUser._id);
-                if (subAdminDetail && subAdminDetail.expiryDate < new Date()) {
-                    throw new Error("Sub-admin account has expired");
-                }
-            }
+            throw new AppError("Invalid password", HttpStatusCode.Forbidden, "INVALID_PASSWORD");
+        }
 
-            const tokens = this.generateTokens(adminUser);
-            adminUser.refreshToken = tokens.refreshToken;
-            await adminUser.save();
+        student.failedPasswordAttempts = 0;
+        await student.save();
 
-            return tokens;
-        } catch (error) {
-            throw new Error(error.message || "Session expired, please login again");
+        const refreshToken = JwtService.generateRefreshToken(student._id);
+
+        return {
+            response: new AuthResponse(
+                student,
+                JwtService.generateAuthToken(student._id, student.email, "STUDENT"),
+                "STUDENT"
+            ), refreshToken
         }
     }
 
-    async changePassword(adminUserId, {oldPassword, newPassword}) {
-        const adminUser = await AdminUserRepository.findById(adminUserId);
-        if (!adminUser) {
-            throw new Error("Admin user not found");
+    async verifyOtp(email, otp) {
+        const validated = await OtpService.validateOtp(email, otp);
+
+        if (!validated) {
+            throw new AppError("Otp verification failed", HttpStatusCode.Forbidden);
         }
 
-        const isMatch = await adminUser.comparePassword(oldPassword);
-        if (!isMatch) {
-            throw new Error("Invalid current password");
-        }
+        const student = await StudentService.findByEmail(email);
+        student.active = true;
 
-        // Direct password update triggers pre('save') hash hook
-        adminUser.password = newPassword;
-        await adminUser.save();
+        return new AuthResponse(await student.save(), "Jwt Token");
     }
 
-    async getSessionInfo(adminUserId) {
-        const adminUser = await AdminUserRepository.findById(adminUserId);
-        if (!adminUser) {
-            throw new Error("Admin user not found");
+    async resendOtp(email) {
+
+    }
+
+    async forgetPassword(email) {
+
+    }
+
+    async refreshToken(token) {
+        const payload = JwtService.verifyToken(token, TokenType.REFRESH);
+
+        const student = await StudentService.findById(payload.id);
+
+        if (!student) {
+            throw new AppError("Could not found user with id", HttpStatusCode.NotFound, "USER_NOT_FOUND");
         }
-        return adminUser;
+
+        return {token: JwtService.generateAuthToken(student._id, student.email, "STUDENT")};
     }
 }
 

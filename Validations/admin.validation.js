@@ -193,6 +193,54 @@ const updateSupportSchema = Joi.object({
   }).optional(),
 });
 
+const recruiterRegistrationSchema = Joi.object({
+  CompanyName: Joi.string().trim().required(),
+//website validator
+  CompanyWebsite: Joi.string()
+  .uri({
+    scheme: ["http", "https"]
+  })
+  .required()
+  .messages({
+    "string.uri": "Please enter a valid website URL",
+    "any.required": "Company website is required"
+  }),
+  CompanySize: Joi.string().trim().required(),
+  ContactPersonName: Joi.string().trim().required(),
+  BusinessEmailID: Joi.string().email().required(),
+  PhoneNumber: Joi.string().pattern(/^[0-9]{10,15}$/).required().messages({
+    "string.pattern.base": "Phone number must be 10-15 digits",
+  }),
+  Industry: Joi.string().valid("IT", "Finance", "Healthcare", "Education", "Manufacturing", "Retail", "Other").required(),
+  NumberOfPositionToHire: Joi.number().integer().min(1).required(),
+  JobDesignation: Joi.string().trim().required(),
+  ExperienceRequired: Joi.string().trim().required(),
+  NeedYourServiceIn: Joi.string().valid("Campus Hiring", "Lateral Hiring", "Internship Hiring").required(),
+  PointOfDiscuissionForCallBAckRequest: Joi.string().trim().optional(),
+});
+
+
+const updateRecruiterPermissionsSchema = Joi.object({
+  permissions: Joi.object({
+    jobManagement: Joi.object({
+      canCreate: Joi.boolean().optional(),
+      canEdit: Joi.boolean().optional(),
+      canDelete: Joi.boolean().optional(),
+      canPublish: Joi.boolean().optional(),
+    }).optional(),
+    candidateManagement: Joi.object({
+      canView: Joi.boolean().optional(),
+      canUpdateStatus: Joi.boolean().optional(),
+      canExport: Joi.boolean().optional(),
+      canScheduleInterview: Joi.boolean().optional(),
+    }).optional(),
+    analytics: Joi.object({
+      canViewStats: Joi.boolean().optional(),
+      canExportReports: Joi.boolean().optional(),
+    }).optional(),
+  }).required(),
+});
+
 module.exports = {
   loginSchema,
   changePasswordSchema,
@@ -212,6 +260,8 @@ module.exports = {
   websiteMetricsSchema,
   createRecruiterSchema,
   updateRecruiterSchema,
+  updateRecruiterPermissionsSchema,
   createSupportSchema,
   updateSupportSchema,
+  recruiterRegistrationSchema,
 };

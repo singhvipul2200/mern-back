@@ -15,8 +15,8 @@ const options = {
     },
     servers: [
       {
-        url: "http://localhost:5001",
-        description: "Development Admin Service Server",
+        url: "http://localhost:5000",
+        description: "Development Server",
       },
     ],
     components: {
@@ -314,11 +314,9 @@ const options = {
     },
   },
   apis: [
-    // Include route files containing JSDoc declarations
-    "./routes/*.js",
-    "./routes/admin/*.js",
-    "./server.js",
-    "./docs/swagger-docs.js" 
+    "./Routes/*.js",
+    "./Routes/admin/*.js",
+    "./Docs/swagger-docs.js",
   ],
 };
 
