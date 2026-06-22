@@ -51,11 +51,6 @@ const studentSchema = new mongoose.Schema(
             default: false,
         },
 
-        profileCompleted: {
-            type: Boolean,
-            default: false,
-        },
-
         applicationStatus: {
             type: String,
             enum: ["ACTIVE", "PENDING_REVIEW", "PENDING_PAYMENT", "REJECTED"],

@@ -7,55 +7,70 @@ class StudentDetailsResponse extends StudentResponse {
         this.details = details
             ? {
                 id: details._id,
-                appliedJobs: details.appliedJobs,
+                student: details.student,
 
-                personalInformation: details.personal
+                personalInformation: details.personalDetails
                     ? {
-                        currentAddress: details.personal.currentAddress,
-                        permanentAddress: details.personal.permanentAddress,
+                        dateOfBirth: details.personalDetails.dateOfBirth,
+                        gender: details.personalDetails.gender,
 
-                        country: details.personal.country,
-                        dateOfBirth: details.personal.dateOfBirth,
-                        gender: details.personal.gender,
+                        mobileNumber: details.personalDetails.mobileNumber,
+                        whatsappNumber:
+                        details.personalDetails.whatsappNumber,
 
-                        mobileNumber: details.personal.mobileNumber,
-                        whatsappNumber: details.personal.whatsappNumber,
+                        nationality: details.personalDetails.nationality,
 
-                        maritalStatus: details.personal.maritalStatus,
+                        maritalStatus:
+                        details.personalDetails.maritalStatus,
 
-                        languagesKnown: details.personal.languagesKnown,
-                        preferredLanguage:
-                        details.personal.preferredCommunicationLanguage,
+                        languagesKnown:
+                        details.personalDetails.languagesKnown,
+
+                        preferredCommunicationLanguage:
+                        details.personalDetails
+                            .preferredCommunicationLanguage,
+
+                        currentAddress:
+                        details.personalDetails.currentAddress,
+
+                        permanentAddress:
+                        details.personalDetails.permanentAddress,
                     }
                     : null,
 
-                education: details.education
+                education: details.educationDetails
                     ? {
                         highestQualification:
-                        details.education.highestQualification,
+                        details.educationDetails
+                            .highestQualification,
 
-                        collegeName: details.education.college,
+                        collegeName:
+                        details.educationDetails.collegeName,
 
-                        collegeState: details.education.collegeState,
+                        collegeState:
+                        details.educationDetails.collegeState,
 
-                        specialization:
-                        details.education.branch,
+                        branch:
+                        details.educationDetails.branch,
 
-                        graduationYear:
-                        details.education.yearOfPassing,
+                        yearOfPassing:
+                        details.educationDetails.yearOfPassing,
                     }
                     : null,
 
-                workExperience: details.experience
+                professionalExperience: details.experienceDetails
                     ? {
-                        employmentStatus:
-                        details.experience.employmentStatus,
+                        currentEmploymentStatus:
+                        details.experienceDetails
+                            .currentEmploymentStatus,
 
-                        hasFullTimeExperience:
-                        details.experience.hasFullTimeExperience,
+                        hasProfessionalExperience:
+                        details.experienceDetails
+                            .hasProfessionalExperience,
 
-                        totalExperienceYears:
-                        details.experience.workExperience,
+                        totalWorkExperience:
+                        details.experienceDetails
+                            .totalWorkExperience,
                     }
                     : null,
 
@@ -79,8 +94,8 @@ class StudentDetailsResponse extends StudentResponse {
                         preferredShift:
                         details.careerDetails.preferredShift,
 
-                        expectedSalary:
-                        details.careerDetails.expectedSalary,
+                        expectedSalaryCTC:
+                        details.careerDetails.expectedSalaryCTC,
 
                         salaryCurrency:
                         details.careerDetails.salaryCurrency,
@@ -89,10 +104,12 @@ class StudentDetailsResponse extends StudentResponse {
                         details.careerDetails.availabilityToJoin,
 
                         comfortableWithInternationalClients:
-                        details.careerDetails.comfortableWithInternationalClients,
+                        details.careerDetails
+                            .comfortableWithInternationalClients,
 
                         comfortableWithInternationalTimezone:
-                        details.careerDetails.comfortableWithInternationalTimezone,
+                        details.careerDetails
+                            .comfortableWithInternationalTimezone,
 
                         keySkills:
                         details.careerDetails.keySkills,
@@ -101,23 +118,24 @@ class StudentDetailsResponse extends StudentResponse {
 
                 profiles: details.careerDetails
                     ? {
-                        resume:
+                        resumeLink:
                         details.careerDetails.resumeLink,
 
-                        github:
+                        githubProfile:
                         details.careerDetails.githubProfile,
 
-                        linkedin:
+                        linkedinProfile:
                         details.careerDetails.linkedinProfile,
 
-                        portfolio:
+                        portfolioWebsite:
                         details.careerDetails.portfolioWebsite,
                     }
                     : null,
 
                 createdAt: details.createdAt,
                 updatedAt: details.updatedAt,
-            } : null;
+            }
+            : null;
     }
 }
 

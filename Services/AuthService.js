@@ -8,6 +8,7 @@ const {HttpStatusCode} = require("axios");
 const AuthResponse = require('../Response/AuthRes');
 const getLocalDateTime = require('../Utils/localDateTime');
 const TokenType = require('../Utils/TokenType');
+const EmailService = require('../Services/EmailService');
 
 class AuthService {
     async signup(name, email, password) {
@@ -30,6 +31,10 @@ class AuthService {
 
         const otp = await OtpService.generateOtp(email);
         console.log("Otp: ", otp);
+        await EmailService.sendEmail({
+            to: email, subject: "Verify Otp",
+            html: null, text: "Your Otp: " + otp
+        });
 
         return new SingUpResponse(student);
     }
