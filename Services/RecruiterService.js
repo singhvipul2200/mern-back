@@ -1,7 +1,6 @@
 const RecruiterRepository = require("../Repositories/RecruiterRepository");
 const AdminUserRepository = require("../Repositories/AdminUserRepository");
 const AuditLogService = require("./AuditLogService");
-const NotificationTriggerService = require("./NotificationTriggerService");
 const JobPosting = require("../Models/JobPostingmodel.HR");
 const StudentDetails = require("../Models/studentDetails");
 
@@ -71,7 +70,7 @@ class RecruiterService {
             status: "Active",
         });
 
-        // 2. Create RecruiterDetail record with default permissions
+        // 2. Create RecruiterDetail record
         const recruiterDetail = await RecruiterRepository.create({
             adminUser: adminUser._id,
             expiryDate: new Date(expiryDate),
@@ -89,11 +88,7 @@ class RecruiterService {
             ipAddress,
         });
 
-        // Trigger welcome notification (email + in-app)
-        const populatedRecruiter = await this.getRecruiterById(recruiterDetail._id);
-        await NotificationTriggerService.notifyRecruiterCreated(populatedRecruiter);
-
-        return populatedRecruiter;
+        return await this.getRecruiterById(recruiterDetail._id);
     }
 
     async updateRecruiter(id, updateData, creatorUser, ipAddress = "") {
@@ -179,46 +174,7 @@ class RecruiterService {
             ipAddress,
         });
 
-        // Trigger status change notification
-        const updatedRecruiter = await this.getRecruiterById(id);
-        await NotificationTriggerService.notifyStatusChange(updatedRecruiter, status);
-
-        return updatedRecruiter;
-    }
-
-    async updatePermissions(id, {permissions}, creatorUser, ipAddress = "") {
-        const recruiter = await RecruiterRepository.findById(id);
-        if (!recruiter) {
-            throw new Error("Recruiter account not found");
-        }
-
-        // Validate permission structure
-        const validResources = ["jobManagement", "candidateManagement", "analytics"];
-        for (const resource in permissions) {
-            if (!validResources.includes(resource)) {
-                throw new Error(`Invalid permission resource: ${resource}`);
-            }
-        }
-
-        // Update permissions
-        await RecruiterRepository.update(id, {permissions});
-
-        // Log Audit
-        await AuditLogService.log({
-            actorId: creatorUser.id,
-            actorEmail: creatorUser.email,
-            action: "HR_RECRUITER_PERMISSIONS_UPDATE",
-            module: "RecruiterManagement",
-            targetId: id,
-            details: {email: recruiter.adminUser.email, permissions},
-            ipAddress,
-        });
-
-        // Trigger permissions update notification
-        const updatedRecruiter = await this.getRecruiterById(id);
-        await NotificationTriggerService.notifyPermissionsUpdated(updatedRecruiter);
-
-        return updatedRecruiter;
+        return await this.getRecruiterById(id);
     }
 }
 

@@ -1,0 +1,13 @@
+{
+  "CompanyName": "Acme",
+  "CompanyWebsite": "https://acme.test",
+  "CompanySize": "1-10",
+  "ContactPersonName": "Alice",
+  "BusinessEmailID": "test@example.com",
+  "PhoneNumber": "9999999999",
+  "Industry": "IT",
+  "NumberOfPositionToHire": 1,
+  "JobDesignation": "Backend Developer",
+  "ExperienceRequired": "2-4 years",
+  "NeedYourServiceIn": "Lateral Hiring"
+}

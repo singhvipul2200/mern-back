@@ -1,4 +1,3 @@
-
 const express = require("express");
 const router = express.Router();
 const {getAllJobs, getJobById} = require("../Controllers/JobController.HR");
@@ -11,7 +10,7 @@ const {
     getJobApplications,
     updateApplicationStatus,
     updateJob,
-    deleteJob
+    deleteJob,
 } = require("../Controllers/HRController");
 const {
     companyEnquiry,
@@ -31,33 +30,33 @@ router.get("/jobs/:id", getJobById);
 router.use("/api", isAuthenticated, authorizeRoles("HR_RECRUITER"));
 
 // Dashboard - requires view stats permission
-router.get("/api/dashboard", 
+router.get("/api/dashboard",
     verifyRecruiterPermission("analytics", "canViewStats"),
     getDashboard
 );
 
 // Job Management - with granular permissions
-router.post("/api/jobs", 
+router.post("/api/jobs",
     verifyRecruiterPermission("jobManagement", "canCreate"),
     createJob
 );
 
-router.get("/api/jobs/:id/applications", 
+router.get("/api/jobs/:id/applications",
     verifyRecruiterPermission("candidateManagement", "canView"),
     getJobApplications
 );
 
-router.put("/api/jobs/:id", 
+router.put("/api/jobs/:id",
     verifyRecruiterPermission("jobManagement", "canEdit"),
     updateJob
 );
 
-router.delete("/api/jobs/:id", 
+router.delete("/api/jobs/:id",
     verifyRecruiterPermission("jobManagement", "canDelete"),
     deleteJob
 );
 
-router.put("/api/applications/:appId/status", 
+router.put("/api/applications/:appId/status",
     verifyRecruiterPermission("candidateManagement", "canUpdateStatus"),
     updateApplicationStatus
 );
