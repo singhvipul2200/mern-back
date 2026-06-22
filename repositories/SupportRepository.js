@@ -1,5 +1,5 @@
-const SupportDetail = require("../Models/SupportDetail");
-const AdminUser = require("../Models/AdminUser");
+const SupportDetail = require("../models/SupportDetail");
+const AdminUser = require("../models/AdminUser");
 
 class SupportRepository {
     async findAll(filter = {}, populate = true) {

@@ -1,7 +1,7 @@
-const PaymentRepository = require("../Repositories/PaymentRepository");
+const PaymentRepository = require("../repositories/PaymentRepository");
 const NotificationService = require("./NotificationService");
 const AuditLogService = require("./AuditLogService");
-const RazorpayInstance = require("../RazorpayInstance");
+const getRazorpayInstance = require("../RazorpayInstance");
 
 class PaymentService {
     async getPayments(params) {
@@ -107,7 +107,7 @@ class PaymentService {
 
 
     async createOrder({amount, currency = "INR"}) {
-        return await RazorpayInstance.orders.create({
+        return await getRazorpayInstance().orders.create({
             amount: amount * 100, // Amount in rupees
             currency: currency,
         });

@@ -1,5 +1,5 @@
-const JobPosting = require("../Models/JobPostingmodel.HR");
-const JobApplication = require("../Models/JobApplication");
+const JobPosting = require("../models/JobPostingmodel.HR");
+const JobApplication = require("../models/JobApplication");
 
 // POST /hr/api/jobs
 const createJob = async (req, res) => {
@@ -192,4 +192,4 @@ const updateApplicationStatus = async (req, res) => {
     }
 };
 
-module.exports = {createJob, getDashboard, getJobApplications, updateApplicationStatus,updateJob,deleteJob};
+module.exports = {createJob, getDashboard, getJobApplications, updateApplicationStatus, updateJob, deleteJob};

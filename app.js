@@ -5,7 +5,7 @@ const cors = require("cors");
 const helmet = require("helmet");
 const cookieParser = require("cookie-parser");
 const rateLimit = require("express-rate-limit");
-const studentRoutes = require("./Routes/api");
+const studentRoutes = require("./Routes/student.routes");
 const HR = require("./Routes/Routes.HR");
 const adminRoutes = require("./Routes/admin.routes");
 const publicRoutes = require("./Routes/publicRoutes");
@@ -13,9 +13,9 @@ const publicRoutes = require("./Routes/publicRoutes");
 const {mongoSanitizer} = require("./Middlewares/mongoSanitize");
 const {xssSanitizer} = require("./Middlewares/xss");
 const {swaggerUi, swaggerSpec} = require("./Docs/swagger");
-const errorHandler = require("./Middlewares/errorHandler");
 const supportDashboardRoutes = require("./Routes/admin/supportDashboard.routes");
-const ErrorHandler = require("./Middlewares/ErrorHandlerMiddleware");
+const errorHandler = require("./Middlewares/errorHandler");
+const authRoutes = require("./Routes/auth.routes");
 
 // Security Middleware
 app.use(helmet({
@@ -56,19 +56,15 @@ app.use(xssSanitizer);
 
 // ── Documentation Route ──────────────────────────────────
 // Swagger OpenAPI documentation interface for Admin Module
+
 app.use("/api/admin/docs", swaggerUi.serve, swaggerUi.setup(swaggerSpec));
 app.use("/api/public", publicRoutes);
+app.use("/api/auth", authRoutes);
 
-// ── API Routes ──────────────────────────────────────────
-
-// A. Student Portal endpoints (Onboarding, Authentication, and Profiles)
-app.use("/api", studentRoutes);
 
 // B. Recruiter / HR Portal endpoints
 app.use("/api/hr", HR);
-
-// Centralized error handler registered last
-app.use(errorHandler);
+app.use("/api/student", studentRoutes);
 
 // C. Admin Module endpoints
 app.use("/api/admin", adminRoutes);
@@ -82,6 +78,6 @@ app.use((req, res) => {
 });
 
 // ── Centralized Express Error Handling Middleware ────────
-app.use(ErrorHandler);
+app.use(errorHandler);
 
 module.exports = app;

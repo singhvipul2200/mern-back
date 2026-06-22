@@ -8,19 +8,19 @@ dotenv.config();
 const connectDB = require("../Config/db");
 
 // Models import
-const AdminUser = require("../Models/AdminUser");
+const AdminUser = require("../models/AdminUser");
 
 
 const seedDatabase = async () => {
     try {
-await connectDB();
+        await connectDB();
         const db = mongoose.connection.db;
         console.log("[Seeder] Connected to MongoDB database.");
 
         // ── Clear Collections ────────────────────────────────────
         console.log("[Seeder] Wiping old data from collections...");
         await AdminUser.deleteMany({});
-        
+
         console.log("[Seeder] Collections cleared successfully.");
 
         console.log("[Seeder] Seeding Admin data...");
@@ -33,7 +33,7 @@ await connectDB();
             status: "Active",
         });
 
-    }catch (error) {
+    } catch (error) {
         console.error("[Seeder] Error seeding database:", error);
     }
 };

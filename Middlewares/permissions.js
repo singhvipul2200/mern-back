@@ -1,4 +1,4 @@
-const SubAdminRepository = require("../Repositories/SubAdminRepository");
+const SubAdminRepository = require("../repositories/SubAdminRepository");
 
 const verifyPermission = (page, accessType = "view") => {
     return async (req, res, next) => {

@@ -1,5 +1,5 @@
-const WebsiteMetrics = require("../Models/WebsiteMetric");
-const RegistrationSettings = require("../Models/RegistrationSetting");
+const WebsiteMetrics = require("../models/WebsiteMetric");
+const RegistrationSettings = require("../models/RegistrationSetting");
 
 class PublicController {
     async getWebsiteMetrics(req, res) {
