@@ -1,4 +1,4 @@
-const OtpRepository = require('../repositories/OtpRepository');
+const OtpRepository = require('../Repositories/OtpRepository');
 const OtpGenerator = require('otp-generator');
 const bcrypt = require('bcrypt');
 const getLocalDateTime = require('../Utils/localDateTime');

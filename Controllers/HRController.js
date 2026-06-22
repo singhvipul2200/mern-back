@@ -1,5 +1,5 @@
-const JobPosting = require("../models/JobPostingmodel.HR");
-const JobApplication = require("../models/JobApplication");
+const JobPosting = require("../Models/JobPostingmodel.HR");
+const JobApplication = require("../Models/JobApplication");
 
 // POST /hr/api/jobs
 const createJob = async (req, res) => {

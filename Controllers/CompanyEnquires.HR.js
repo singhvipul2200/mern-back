@@ -1,6 +1,6 @@
 const mongoose = require('mongoose');
 
-const recruiterRegistration = require("../models/RecruiterRegestration.HR");
+const recruiterRegistration = require("../Models/RecruiterRegestration.HR");
 
 const companyEnquiry = async (req, res) => {
     try {

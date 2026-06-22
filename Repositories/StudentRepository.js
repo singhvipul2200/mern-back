@@ -1,4 +1,4 @@
-const Student = require("../models/student.model");
+const Student = require("../Models/student.model");
 
 class StudentRepository {
     async create(studentData) {

@@ -1,4 +1,4 @@
-const CompanyEnquiry = require("../models/CompanyEnquiry");
+const CompanyEnquiry = require("../Models/CompanyEnquiry");
 
 class EnquiryRepository {
     async findAndCountAll({page = 1, limit = 10, search = "", status = ""}) {
