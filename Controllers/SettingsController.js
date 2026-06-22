@@ -1,6 +1,6 @@
-const SettingsRepository = require("../Repositories/SettingsRepository");
+const SettingsRepository = require("../repositories/SettingsRepository");
 const AuditLogService = require("../Services/AuditLogService");
-const AdminUserRepository = require("../Repositories/AdminUserRepository");
+const AdminUserRepository = require("../repositories/AdminUserRepository");
 
 class SettingsController {
     async getProfile(req, res, next) {

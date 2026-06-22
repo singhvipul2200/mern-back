@@ -1,5 +1,5 @@
-const SupportRepository = require("../Repositories/SupportRepository");
-const AdminUserRepository = require("../Repositories/AdminUserRepository");
+const SupportRepository = require("../repositories/SupportRepository");
+const AdminUserRepository = require("../repositories/AdminUserRepository");
 const AuditLogService = require("./AuditLogService");
 
 class SupportService {

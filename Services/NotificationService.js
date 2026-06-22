@@ -1,4 +1,4 @@
-const NotificationRepository = require("../Repositories/NotificationRepository");
+const NotificationRepository = require("../repositories/NotificationRepository");
 const mailSender = require("../Config/MailSender");
 
 class NotificationService {

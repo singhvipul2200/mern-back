@@ -1,5 +1,5 @@
 const SupportService = require("../Services/SupportService");
-const Students = require("../Models/student.model");
+const Students = require("../models/student.model");
 
 class SupportDashboardController {
     async getDashboardData(req, res) {

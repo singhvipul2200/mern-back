@@ -1,4 +1,4 @@
-const Job = require("../Models/Job");
+const Job = require("../models/Job");
 
 class JobRepository {
     async findAndCountAll({page = 1, limit = 10, search = "", status = ""}) {
