@@ -1,6 +1,12 @@
 const express = require("express");
 const app = express();
 
+// Quick request logger to help debug incoming requests
+app.use((req, res, next) => {
+    console.log(new Date().toISOString(), req.method, req.originalUrl);
+    next();
+});
+
 const cors = require("cors");
 const helmet = require("helmet");
 const cookieParser = require("cookie-parser");
@@ -58,6 +64,32 @@ app.use(xssSanitizer);
 // Swagger OpenAPI documentation interface for Admin Module
 app.use("/api/admin/docs", swaggerUi.serve, swaggerUi.setup(swaggerSpec));
 app.use("/api/public", publicRoutes);
+
+// Helper: list registered routes (prints to console) — useful during debugging
+const listRegisteredRoutes = () => {
+    try {
+        const routes = [];
+        app._router.stack.forEach((m) => {
+            if (m.route && m.route.path) {
+                const methods = Object.keys(m.route.methods).map(x => x.toUpperCase()).join(',');
+                routes.push(`${methods} ${m.route.path}`);
+            } else if (m.name === 'router' && m.handle && m.handle.stack) {
+                m.handle.stack.forEach((r) => {
+                    if (r.route && r.route.path) {
+                        const methods = Object.keys(r.route.methods).map(x => x.toUpperCase()).join(',');
+                        routes.push(`${methods} ${r.route.path}`);
+                    }
+                });
+            }
+        });
+        console.log('Registered routes:\n' + routes.join('\n'));
+    } catch (err) {
+        console.warn('Could not list routes:', err.message);
+    }
+};
+
+// Print routes once (server startup will call this from server.js if needed)
+setImmediate(listRegisteredRoutes);
 
 // ── API Routes ──────────────────────────────────────────
 
