@@ -114,6 +114,26 @@ class RecruiterController {
             });
         }
     }
+
+    async updatePermissions(req, res, next) {
+        try {
+            const {id} = req.params;
+            const ipAddress = req.ip || req.headers["x-forwarded-for"] || "";
+            const recruiter = await RecruiterService.updatePermissions(id, req.body, req.user, ipAddress);
+            return res.status(200).json({
+                success: true,
+                message: "Recruiter permissions updated successfully",
+                data: {
+                    recruiter,
+                },
+            });
+        } catch (error) {
+            return res.status(400).json({
+                success: false,
+                message: error.message || "Failed to update permissions",
+            });
+        }
+    }
 }
 
 module.exports = new RecruiterController();
