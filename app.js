@@ -106,6 +106,11 @@ app.use(errorHandler);
 app.use("/api/admin", adminRoutes);
 app.use("/api/support/dashboard", supportDashboardRoutes);
 
+// ── Background Jobs ──────────────────────────────────────
+// Initialize scheduled jobs (cron)
+const scheduleRecruiterExpiryCheck = require("./Jobs/recruiterExpiryCheck");
+scheduleRecruiterExpiryCheck(); // Start recruiter expiry notification cron job
+
 app.use((req, res) => {
     res.status(404).json({
         success: false,
