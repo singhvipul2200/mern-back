@@ -1,27 +1,15 @@
 const express = require("express");
 const router = express.Router();
 const supportDashboardController = require("../../Controllers/SupportDashboardController");
+const {isAuthenticated} = require("../../Middlewares/adminAuth");
+const {authorizeRoles} = require("../../Middlewares/rbac");
 
-// TODO: needs to fix it
-function isAuthenticated(req, res, next) {
-    const authHeader = req.headers.authorization;
+// Support Dashboard routes - accessible by SUPPORT_EXECUTIVE role
+router.use(isAuthenticated);
+router.use(authorizeRoles("SUPER_ADMIN", "SUPPORT_EXECUTIVE"));
 
-    if (!authHeader || !authHeader.startsWith("Bearer ")) {
-        return res.status(401).json({
-            success: false,
-            message: "Authorization token missing",
-        });
-    }
-
-    const token = authHeader.substring(7);
-
-    console.log("Token: ", token);
-
-    next();
-}
-
-router.get("/", isAuthenticated, supportDashboardController.getDashboardData);
-router.post("/approve", isAuthenticated, supportDashboardController.approveStudent);
-router.post("/reject", isAuthenticated, supportDashboardController.rejectStudent);
+router.get("/", supportDashboardController.getDashboardData);
+router.post("/approve/:id", supportDashboardController.approveStudent);
+router.post("/reject/:id", supportDashboardController.rejectStudent);
 
 module.exports = router;
