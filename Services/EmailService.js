@@ -3,7 +3,9 @@ const nodemailer = require("nodemailer");
 class EmailService {
     constructor() {
         this.transporter = nodemailer.createTransport({
-            service: "gmail",
+            host: process.env.MAIL_HOST,
+            port: Number(process.env.MAIL_PORT),
+            secure: process.env.MAIL_SECURE === "true",
             auth: {
                 user: process.env.MAIL_USER,
                 pass: process.env.MAIL_PASS,
