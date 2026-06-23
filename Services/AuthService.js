@@ -39,7 +39,7 @@ class AuthService {
         return new SingUpResponse(student);
     }
 
-    async login(email, password, res) {
+    async login(email, password) {
         const student = await StudentService.findByEmail(email);
 
         if (!student) {
