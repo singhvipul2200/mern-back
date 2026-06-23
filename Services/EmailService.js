@@ -25,6 +25,9 @@ class EmailService {
                 user: user,
                 pass: pass,
             },
+            connectionTimeout: 10000,
+            greetingTimeout: 10000,
+            socketTimeout: 10000,
         });
 
         this.transporter.verify((error) => {
