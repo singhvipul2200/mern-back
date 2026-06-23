@@ -1,27 +1,59 @@
 const nodemailer = require("nodemailer");
+const AppError = require("../errors/AppError");
+const {HttpStatusCode} = require("axios");
 
 class EmailService {
     constructor() {
+        const host = process.env.MAIL_HOST;
+        const port = Number(process.env.MAIL_PORT);
+        const secure = process.env.MAIL_SECURE === "true";
+        const user = process.env.MAIL_USER;
+        const pass = process.env.MAIL_PASS;
+
+        console.log("Email Configured: --------");
+        console.log("Host: " + host);
+        console.log("Port: " + port);
+        console.log("Secure: " + secure);
+        console.log("User: " + user);
+        console.log("Password: " + pass);
+
         this.transporter = nodemailer.createTransport({
-            host: process.env.MAIL_HOST,
-            port: Number(process.env.MAIL_PORT),
-            secure: process.env.MAIL_SECURE === "true",
+            host: host,
+            port: port,
+            secure: secure,
             auth: {
-                user: process.env.MAIL_USER,
-                pass: process.env.MAIL_PASS,
+                user: user,
+                pass: pass,
             },
+        });
+
+        this.transporter.verify((error) => {
+            if (error) {
+                console.error("Email configuration failed:", error.message);
+            } else {
+                console.log("Email server is ready");
+            }
         });
     }
 
     async sendEmail({to, subject, html, text}) {
-        const mailOptions = {
-            from: `"No Reply" <${process.env.MAIL_USER}>`,
-            to,
-            subject,
-            ...(html ? {html} : {text}),
-        };
+        try {
+            const mailOptions = {
+                from: process.env.MAIL_USER,
+                to,
+                subject,
+                ...(html ? {html} : {text}),
+            };
 
-        return await this.transporter.sendMail(mailOptions);
+            console.log("Email send to: " + to);
+
+            return await this.transporter.sendMail(mailOptions);
+        } catch (error) {
+            console.log("Email send failed:" + error.message);
+            console.log(error);
+            throw new AppError(`Could not send email to ${to}`, HttpStatusCode.InternalServerError
+                , "EMAIL_DELIVERY_FAILED");
+        }
     }
 }
 
