@@ -9,8 +9,8 @@ class StudentDetailsRepository {
         return await StudentDetails.findOne({student});
     }
 
-    async create(student) {
-        return await StudentDetails.create({student: student});
+    async create(details) {
+        return await StudentDetails.create(details);
     }
 }
 
