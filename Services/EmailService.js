@@ -1,9 +1,11 @@
 const nodemailer = require("nodemailer");
 const AppError = require("../errors/AppError");
 const {HttpStatusCode} = require("axios");
+const dns = require("dns");
 
 class EmailService {
     constructor() {
+        dns.setDefaultResultOrder("ipv4first");
         const host = process.env.MAIL_HOST;
         const port = Number(process.env.MAIL_PORT);
         const secure = process.env.MAIL_SECURE === "true";
@@ -21,6 +23,7 @@ class EmailService {
             host: host,
             port: port,
             secure: secure,
+            family: 4,
             auth: {
                 user: user,
                 pass: pass,
