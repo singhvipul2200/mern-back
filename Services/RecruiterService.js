@@ -5,6 +5,7 @@ const JobPosting = require("../Models/JobPostingmodel.HR");
 const StudentDetails = require("../Models/studentDetails");
 const AppError = require("../errors/AppError");
 const {HttpStatusCode} = require("axios");
+const NotificationTriggerService = require("./NotificationTriggerService");
 
 class RecruiterService {
     async getRecruiters() {
@@ -89,6 +90,12 @@ class RecruiterService {
             details: {email, fullName},
             ipAddress,
         });
+
+        // Populate adminUser for notification
+        const populatedRecruiter = await RecruiterRepository.findById(recruiterDetail._id);
+
+        // Send welcome notification (email + in-app)
+        await NotificationTriggerService.notifyRecruiterCreated(populatedRecruiter);
 
         return await this.getRecruiterById(recruiterDetail._id);
     }
@@ -175,6 +182,39 @@ class RecruiterService {
             details: {email: recruiter.adminUser.email, status},
             ipAddress,
         });
+
+        // Populate adminUser for notification
+        const updatedRecruiter = await RecruiterRepository.findById(id);
+
+        // Send status change notification (email + in-app)
+        await NotificationTriggerService.notifyStatusChange(updatedRecruiter, status);
+
+        return await this.getRecruiterById(id);
+    }
+
+    async updatePermissions(id, {permissions}, creatorUser, ipAddress = "") {
+        const recruiter = await RecruiterRepository.findById(id);
+        if (!recruiter) {
+            throw new AppError("Recruiter account not found", HttpStatusCode.NotFound, "RECRUITER_NOT_FOUND");
+        }
+
+        // Update permissions
+        await RecruiterRepository.update(id, {permissions});
+
+        // Log Audit
+        await AuditLogService.log({
+            actorId: creatorUser.id,
+            actorEmail: creatorUser.email,
+            action: "HR_RECRUITER_PERMISSIONS_UPDATE",
+            module: "RecruiterManagement",
+            targetId: id,
+            details: {email: recruiter.adminUser.email, permissions},
+            ipAddress,
+        });
+
+        // Populate and send notification
+        const updatedRecruiter = await RecruiterRepository.findById(id);
+        await NotificationTriggerService.notifyPermissionsUpdated(updatedRecruiter);
 
         return await this.getRecruiterById(id);
     }

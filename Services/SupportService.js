@@ -1,6 +1,8 @@
 const SupportRepository = require("../Repositories/SupportRepository");
 const AdminUserRepository = require("../Repositories/AdminUserRepository");
 const AuditLogService = require("./AuditLogService");
+const AppError = require("../errors/AppError");
+const {HttpStatusCode} = require("axios");
 
 class SupportService {
     async getSupportTeam() {
@@ -10,7 +12,7 @@ class SupportService {
     async getSupportMemberById(id) {
         const member = await SupportRepository.findById(id);
         if (!member) {
-            throw new Error("Support account not found");
+            throw new AppError("Support account not found", HttpStatusCode.NotFound, "SUPPORT_NOT_FOUND");
         }
 
         return member;
@@ -32,7 +34,7 @@ class SupportService {
         // Check if user already exists
         const existing = await AdminUserRepository.findByEmail(email);
         if (existing) {
-            throw new Error("Email ID is already registered");
+            throw new AppError("Email ID is already registered", HttpStatusCode.Conflict, "EMAIL_EXISTS");
         }
 
         // 1. Create AdminUser record
@@ -73,7 +75,7 @@ class SupportService {
     async updateSupportMember(id, updateData, creatorUser, ipAddress = "") {
         const member = await SupportRepository.findById(id);
         if (!member) {
-            throw new Error("Support account not found");
+            throw new AppError("Support account not found", HttpStatusCode.NotFound, "SUPPORT_NOT_FOUND");
         }
 
         const {
@@ -125,7 +127,7 @@ class SupportService {
     async deleteSupportMember(id, creatorUser, ipAddress = "") {
         const member = await SupportRepository.findById(id);
         if (!member) {
-            throw new Error("Support account not found");
+            throw new AppError("Support account not found", HttpStatusCode.NotFound, "SUPPORT_NOT_FOUND");
         }
 
         const email = member.adminUser.email;
@@ -145,12 +147,12 @@ class SupportService {
 
     async toggleStatus(id, {status}, creatorUser, ipAddress = "") {
         if (!["Active", "Inactive"].includes(status)) {
-            throw new Error("Invalid status. Must be Active or Inactive.");
+            throw new AppError("Invalid status. Must be Active or Inactive", HttpStatusCode.BadRequest, "INVALID_STATUS");
         }
 
         const member = await SupportRepository.findById(id);
         if (!member) {
-            throw new Error("Support account not found");
+            throw new AppError("Support account not found", HttpStatusCode.NotFound, "SUPPORT_NOT_FOUND");
         }
 
         await AdminUserRepository.update(member.adminUser._id, {status});
