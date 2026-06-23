@@ -68,6 +68,11 @@ const recruiterRegistration = new mongoose.Schema({
   },
   PointOfDiscuissionForCallBAckRequest: {
     type: String,
+  },
+  privacyPolicyAccepted: {
+    type: Boolean,
+    required: true,
+    default: false
   }
 });
 

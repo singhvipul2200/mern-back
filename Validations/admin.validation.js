@@ -195,16 +195,16 @@ const updateSupportSchema = Joi.object({
 
 const recruiterRegistrationSchema = Joi.object({
   CompanyName: Joi.string().trim().required(),
-//website validator
+  //website validator
   CompanyWebsite: Joi.string()
-  .uri({
-    scheme: ["http", "https"]
-  })
-  .required()
-  .messages({
-    "string.uri": "Please enter a valid website URL",
-    "any.required": "Company website is required"
-  }),
+    .uri({
+      scheme: ["http", "https"]
+    })
+    .required()
+    .messages({
+      "string.uri": "Please enter a valid website URL",
+      "any.required": "Company website is required"
+    }),
   CompanySize: Joi.string().trim().required(),
   ContactPersonName: Joi.string().trim().required(),
   BusinessEmailID: Joi.string().email().required(),
@@ -217,6 +217,13 @@ const recruiterRegistrationSchema = Joi.object({
   ExperienceRequired: Joi.string().trim().required(),
   NeedYourServiceIn: Joi.string().valid("Campus Hiring", "Lateral Hiring", "Internship Hiring").required(),
   PointOfDiscuissionForCallBAckRequest: Joi.string().trim().optional(),
+  privacyPolicyAccepted: Joi.boolean()
+    .valid(true)
+    .required()
+    .messages({
+      "any.only":
+        "You must accept Privacy Policy and Terms & Conditions"
+    })
 });
 
 
