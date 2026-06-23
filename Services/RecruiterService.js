@@ -3,6 +3,8 @@ const AdminUserRepository = require("../Repositories/AdminUserRepository");
 const AuditLogService = require("./AuditLogService");
 const JobPosting = require("../Models/JobPostingmodel.HR");
 const StudentDetails = require("../Models/studentDetails");
+const AppError = require("../errors/AppError");
+const {HttpStatusCode} = require("axios");
 
 class RecruiterService {
     async getRecruiters() {
@@ -12,7 +14,7 @@ class RecruiterService {
     async getRecruiterById(id) {
         const recruiter = await RecruiterRepository.findById(id);
         if (!recruiter) {
-            throw new Error("Recruiter account not found");
+            throw new AppError("Recruiter account not found", HttpStatusCode.NotFound, "RECRUITER_NOT_FOUND");
         }
 
         // Dynamic stats computation
@@ -57,7 +59,7 @@ class RecruiterService {
         // Check if user already exists
         const existing = await AdminUserRepository.findByEmail(email);
         if (existing) {
-            throw new Error("Email ID is already registered");
+            throw new AppError("Email ID is already registered", HttpStatusCode.Conflict, "EMAIL_EXISTS");
         }
 
         // 1. Create AdminUser record
@@ -94,7 +96,7 @@ class RecruiterService {
     async updateRecruiter(id, updateData, creatorUser, ipAddress = "") {
         const recruiter = await RecruiterRepository.findById(id);
         if (!recruiter) {
-            throw new Error("Recruiter account not found");
+            throw new AppError("Recruiter account not found", HttpStatusCode.NotFound, "RECRUITER_NOT_FOUND");
         }
 
         const {fullName, mobileNumber, expiryDate} = updateData;
@@ -133,7 +135,7 @@ class RecruiterService {
     async deleteRecruiter(id, creatorUser, ipAddress = "") {
         const recruiter = await RecruiterRepository.findById(id);
         if (!recruiter) {
-            throw new Error("Recruiter account not found");
+            throw new AppError("Recruiter account not found", HttpStatusCode.NotFound, "RECRUITER_NOT_FOUND");
         }
 
         const email = recruiter.adminUser.email;
@@ -153,12 +155,12 @@ class RecruiterService {
 
     async toggleStatus(id, {status}, creatorUser, ipAddress = "") {
         if (!["Active", "Inactive"].includes(status)) {
-            throw new Error("Invalid status. Must be Active or Inactive.");
+            throw new AppError("Invalid status. Must be Active or Inactive", HttpStatusCode.BadRequest, "INVALID_STATUS");
         }
 
         const recruiter = await RecruiterRepository.findById(id);
         if (!recruiter) {
-            throw new Error("Recruiter account not found");
+            throw new AppError("Recruiter account not found", HttpStatusCode.NotFound, "RECRUITER_NOT_FOUND");
         }
 
         await AdminUserRepository.update(recruiter.adminUser._id, {status});
