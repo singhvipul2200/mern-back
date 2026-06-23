@@ -533,31 +533,49 @@ const createRecruiterSchema = Joi.object({
     .trim()
     .min(2)
     .max(100)
-    .required(),
+    .required()
+    .messages({
+      "string.empty": "Full name is required",
+      "string.min": "Full name must be at least 2 characters",
+      "string.max": "Full name cannot exceed 100 characters",
+      "any.required": "Full name is required",
+    }),
 
   email: Joi.string()
     .email()
-    .required(),
+    .lowercase()
+    .required()
+    .messages({
+      "string.email": "Please provide a valid email address",
+      "any.required": "Email is required",
+    }),
 
   password: Joi.string()
     .min(8)
+    .max(50)
     .required()
     .messages({
-      "string.min":
-        "Password must be at least 8 characters long",
+      "string.min": "Password must be at least 8 characters long",
+      "string.max": "Password cannot exceed 50 characters",
+      "any.required": "Password is required",
     }),
 
   mobileNumber: Joi.string()
     .pattern(/^\+?[1-9]\d{9,14}$/)
-    .optional()
+    .required()
     .messages({
       "string.pattern.base":
-        "Please enter a valid phone number",
+        "Please enter a valid international phone number",
+      "any.required": "Mobile number is required",
     }),
 
   expiryDate: Joi.date()
     .greater("now")
-    .required(),
+    .required()
+    .messages({
+      "date.greater": "Expiry date must be a future date",
+      "any.required": "Expiry date is required",
+    }),
 });
 
 // const updateRecruiterSchema = Joi.object({
