@@ -12,10 +12,7 @@ class RecruiterController {
                 },
             });
         } catch (error) {
-            return res.status(500).json({
-                success: false,
-                message: "Failed to retrieve recruiters: " + error.message,
-            });
+            next(error);
         }
     }
 
@@ -31,10 +28,7 @@ class RecruiterController {
                 },
             });
         } catch (error) {
-            return res.status(404).json({
-                success: false,
-                message: error.message || "Recruiter not found",
-            });
+            next(error);
         }
     }
 
@@ -50,10 +44,7 @@ class RecruiterController {
                 },
             });
         } catch (error) {
-            return res.status(400).json({
-                success: false,
-                message: error.message || "Failed to create recruiter account",
-            });
+            next(error);
         }
     }
 
@@ -70,10 +61,7 @@ class RecruiterController {
                 },
             });
         } catch (error) {
-            return res.status(400).json({
-                success: false,
-                message: error.message || "Failed to update recruiter account",
-            });
+            next(error);
         }
     }
 
@@ -88,10 +76,7 @@ class RecruiterController {
                 data: {},
             });
         } catch (error) {
-            return res.status(400).json({
-                success: false,
-                message: error.message || "Failed to delete recruiter account",
-            });
+            next(error);
         }
     }
 
@@ -108,10 +93,7 @@ class RecruiterController {
                 },
             });
         } catch (error) {
-            return res.status(400).json({
-                success: false,
-                message: error.message || "Failed to toggle status",
-            });
+            next(error);
         }
     }
 
@@ -128,10 +110,7 @@ class RecruiterController {
                 },
             });
         } catch (error) {
-            return res.status(400).json({
-                success: false,
-                message: error.message || "Failed to update permissions",
-            });
+            next(error);
         }
     }
 }
