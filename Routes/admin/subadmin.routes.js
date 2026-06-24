@@ -16,6 +16,7 @@ router.use(isAuthenticated);
 router.use(authorizeRoles("SUPER_ADMIN"));
 
 router.get("/", SubAdminController.getSubAdmins);
+router.get("/stats", SubAdminController.getStats);
 router.get("/export", SubAdminController.exportSubAdmins);
 router.get("/:id", SubAdminController.getSubAdminById);
 router.post("/", validateRequest(createSubAdminSchema), SubAdminController.createSubAdmin);
