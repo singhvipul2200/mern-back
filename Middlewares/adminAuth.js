@@ -26,11 +26,11 @@ const payload = JwtService.verifyToken(
 const adminUser =
     await AdminUserRepository.findById(payload.id);
 
-if (!adminUser) {
+    if (!adminUser) {
     throw new AppError(
-        "User account no longer exists",
+        "Admin account no longer exists",
         HttpStatusCode.Unauthorized,
-        "USER_NOT_FOUND"
+        "ADMIN_NOT_FOUND"
     );
 }
 
