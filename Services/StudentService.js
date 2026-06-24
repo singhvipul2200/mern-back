@@ -1,4 +1,4 @@
-const StudentRepo = require("../Repositories/StudentRepository");
+const UserRepo = require("../Repositories/UserRepository");
 const PaymentService = require("../Services/PaymentService");
 const PaymentRepository = require("../Repositories/PaymentRepository");
 const RegistrationSettings = require("../Models/RegistrationSetting");
@@ -236,11 +236,11 @@ exports.verifyPayment = async (req, res) => {
 
 class StudentService {
     async save({name, email, password}) {
-        return await StudentRepo.create({name, email, password});
+        return await UserRepo.create({name, email, password, role: "STUDENT"});
     }
 
     async findByEmail(email) {
-        return await StudentRepo.findByEmail(email);
+        return await UserRepo.findByEmail(email);
     }
 
     async update() {
@@ -248,11 +248,13 @@ class StudentService {
     }
 
     async findById(id) {
-        return await StudentRepo.findById(id);
+        return await UserRepo.findById(id);
     }
 
     async saveDetails(data, student) {
-        if (student.details) {
+        const details = StudentDetailsRepository.findByStudent(student);
+
+        if (!details) {
             throw new AppError(
                 "You have already submitted your details",
                 HttpStatusCode.Conflict,
@@ -315,8 +317,6 @@ class StudentService {
             portfolioWebsite,
         } = career;
 
-        let details = {student}
-
         details.personalDetails = {
             dateOfBirth,
             gender: gender.toUpperCase(),
@@ -372,8 +372,8 @@ class StudentService {
             portfolioWebsite: portfolioWebsite || undefined,
         };
 
-        student.details = await StudentDetailsRepository.create(details);
-        await student.save();
+        details.student = student;
+        await StudentDetailsRepository.create(details);
 
         return {success: true, message: "Details saved successfully"};
     }

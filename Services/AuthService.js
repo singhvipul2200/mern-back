@@ -40,60 +40,60 @@ class AuthService {
     }
 
     async login(email, password) {
-        const student = await StudentService.findByEmail(email);
+        const user = await StudentService.findByEmail(email);
 
-        if (!student) {
+        if (!user) {
             throw new AppError("User not registered", HttpStatusCode.NotFound, "NOT_REGISTERED");
         }
 
-        if (!student.active) {
+        if (!user.active) {
             throw new AppError("Please verify your email", HttpStatusCode.Forbidden, "INACTIVE");
         }
 
-        if (student.locked) {
+        if (user.locked) {
             throw new AppError("Your account is locked", HttpStatusCode.Locked, "LOCKED");
         }
 
-        if (student.loginAllowedAt && student.loginAllowedAt.getTime() <= Date.now()) {
-            student.loginAllowed = true;
-            student.loginAllowedAt = null;
-            student.failedPasswordAttempts = 0;
-            await student.save();
+        if (user.loginAllowedAt && user.loginAllowedAt.getTime() <= Date.now()) {
+            user.loginAllowed = true;
+            user.loginAllowedAt = null;
+            user.failedPasswordAttempts = 0;
+            await user.save();
         }
 
-        if (!student.loginAllowed) {
+        if (!user.loginAllowed) {
             throw new AppError(
-                `Too many failed attempts. Try again after ${getLocalDateTime(student.loginAllowedAt)}`,
+                `Too many failed attempts. Try again after ${getLocalDateTime(user.loginAllowedAt)}`,
                 HttpStatusCode.Forbidden,
                 "LOGIN_BLOCKED"
             );
         }
 
-        const isMatch = await bcrypt.compare(password, student.password);
+        const isMatch = await bcrypt.compare(password, user.password);
 
         if (!isMatch) {
-            student.failedPasswordAttempts++;
+            user.failedPasswordAttempts++;
 
-            if (student.failedPasswordAttempts >= 10) {
-                student.loginAllowed = false;
-                student.loginAllowedAt = new Date(Date.now() + 60 * 60000);
+            if (user.failedPasswordAttempts >= 10) {
+                user.loginAllowed = false;
+                user.loginAllowedAt = new Date(Date.now() + 60 * 60000);
             }
 
-            await student.save();
+            await user.save();
 
             throw new AppError("Invalid password", HttpStatusCode.Forbidden, "INVALID_PASSWORD");
         }
 
-        student.failedPasswordAttempts = 0;
-        await student.save();
+        user.failedPasswordAttempts = 0;
+        await user.save();
 
-        const refreshToken = JwtService.generateRefreshToken(student._id);
+        const refreshToken = JwtService.generateRefreshToken(user._id);
 
         return {
             response: new AuthResponse(
-                student,
-                JwtService.generateAuthToken(student._id, student.email, "STUDENT"),
-                "STUDENT"
+                user,
+                JwtService.generateAuthToken(user._id, user.email, user.role),
+                user.role
             ), refreshToken
         }
     }
@@ -108,7 +108,8 @@ class AuthService {
         const student = await StudentService.findByEmail(email);
         student.active = true;
 
-        return new AuthResponse(await student.save(), "Jwt Token");
+        return new AuthResponse(await student.save(), JwtService.generateAuthToken(student._id, student.email,
+            "STUDENT"), "STUDENT");
     }
 
     async resendOtp(email) {

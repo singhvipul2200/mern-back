@@ -29,8 +29,6 @@ const UserSchema = new mongoose.Schema(
 
         mobileNumber: {
             type: String,
-            required: true,
-            unique: true,
         },
 
         active: {
@@ -56,42 +54,7 @@ const UserSchema = new mongoose.Schema(
             required: true,
         },
 
-        permissions: [
-            {
-                action: {
-                    type: String,
-                    enum: [
-                        "VIEW",
-                        "CREATE",
-                        "EDIT",
-                        "DELETE",
-                        "APPROVE",
-                        "EXPORT",
-                    ],
-                    required: true,
-                },
-
-                resource: {
-                    type: String,
-                    enum: [
-                        "DASHBOARD",
-                        "STUDENTS",
-                        "JOBS",
-                        "APPLICATIONS",
-                        "PAYMENTS",
-                        "SETTINGS",
-                        "ADMINS",
-                        "REPORTS",
-                    ],
-                    required: true,
-                },
-            },
-        ],
-
-        access: {
-            type: [String],
-            default: [],
-        },
+        // add permisions here
 
         failedPasswordAttempts: {
             type: Number,
@@ -104,7 +67,7 @@ const UserSchema = new mongoose.Schema(
             default: true,
         },
 
-        loginBlockedUntil: {
+        loginAllowedAt: {
             type: Date,
             default: null,
         },
