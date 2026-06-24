@@ -4,6 +4,8 @@ const {getAllJobs, getJobById} = require("../Controllers/JobController.HR");
 const {isAuthenticated} = require("../Middlewares/adminAuth");
 const {authorizeRoles} = require("../Middlewares/rbac");
 const {verifyRecruiterPermission} = require("../Middlewares/recruiterPermissions");
+const {validateRequest} = require("../Middlewares/validate");
+const {enquiryCreateSchema} = require("../Validations/admin.validation");
 const {
     createJob,
     getDashboard,
@@ -15,6 +17,8 @@ const {
 const {
     companyEnquiry,
     getAllEnquiries,
+    getEnquiryById,
+    updateEnquiryStatus,
 } = require("../Controllers/CompanyEnquires.HR");
 
 // ─────────────────────────────────────────────────────────
@@ -22,6 +26,9 @@ const {
 // ─────────────────────────────────────────────────────────
 router.get("/jobs", getAllJobs);
 router.get("/jobs/:id", getJobById);
+
+// Public company enquiry form submission (from website)
+router.post("/enquiries", validateRequest(enquiryCreateSchema), companyEnquiry);
 
 // ─────────────────────────────────────────────────────────
 // Protected HR Recruiter Routes
@@ -62,9 +69,10 @@ router.put("/api/applications/:appId/status",
 );
 
 // ─────────────────────────────────────────────────────────
-// Company Enquiry Routes
+// Company Enquiry Management (Protected - for admin viewing)
 // ─────────────────────────────────────────────────────────
-router.post("/Enquires", companyEnquiry);
-router.get("/Enquires", getAllEnquiries);
+router.get("/api/enquiries", isAuthenticated, getAllEnquiries);
+router.get("/api/enquiries/:id", isAuthenticated, getEnquiryById);
+router.put("/api/enquiries/:id", isAuthenticated, updateEnquiryStatus);
 
 module.exports = router;

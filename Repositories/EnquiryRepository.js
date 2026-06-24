@@ -12,7 +12,8 @@ class EnquiryRepository {
             filter.$or = [
                 {companyName: {$regex: search, $options: "i"}},
                 {contactPerson: {$regex: search, $options: "i"}},
-                {email: {$regex: search, $options: "i"}}
+                {email: {$regex: search, $options: "i"}},
+                {industry: {$regex: search, $options: "i"}},
             ];
         }
 
@@ -29,10 +30,19 @@ class EnquiryRepository {
         return {enquiries, total};
     }
 
+    async count(filter = {}) {
+        return await CompanyEnquiry.countDocuments(filter);
+    }
+
     async findById(id) {
         return await CompanyEnquiry.findById(id)
             .populate("assignedExecutive", "fullName email")
             .populate("notes.author", "fullName email");
+    }
+
+    async create(data) {
+        const enquiry = new CompanyEnquiry(data);
+        return await enquiry.save();
     }
 
     async update(id, updateData) {

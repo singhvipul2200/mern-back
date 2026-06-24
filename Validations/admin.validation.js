@@ -440,29 +440,177 @@ const updateJobSchema = Joi.object({
     "object.min": "At least one field is required for update",
   });
 
-// const enquiryUpdateSchema = Joi.object({
-//   status: Joi.string().valid("NEW", "IN_PROGRESS", "CONVERTED", "CLOSED").optional(),
-//   assignedExecutiveId: Joi.string().hex().length(24).optional(),
-// });
+// Company Enquiry Validation Schemas
+const enquiryCreateSchema = Joi.object({
+  companyName: Joi.string()
+    .trim()
+    .min(2)
+    .max(200)
+    .required()
+    .messages({
+      "string.empty": "Company name is required",
+      "string.min": "Company name must be at least 2 characters",
+      "string.max": "Company name cannot exceed 200 characters",
+    }),
+
+  companyWebsite: Joi.string()
+    .trim()
+    .uri()
+    .allow(null, "")
+    .optional()
+    .messages({
+      "string.uri": "Please provide a valid website URL",
+    }),
+
+  companySize: Joi.string()
+    .trim()
+    .required()
+    .messages({
+      "string.empty": "Company size is required",
+    }),
+
+  industry: Joi.string()
+    .valid(
+      "IT",
+      "Finance",
+      "Healthcare",
+      "Education",
+      "Manufacturing",
+      "Retail",
+      "Consulting",
+      "E-commerce",
+      "Telecommunications",
+      "Media & Entertainment",
+      "Real Estate",
+      "Hospitality",
+      "Logistics",
+      "Automotive",
+      "Pharmaceutical",
+      "Other"
+    )
+    .required()
+    .messages({
+      "any.only": "Invalid industry selected",
+      "any.required": "Industry is required",
+    }),
+
+  contactPerson: Joi.string()
+    .trim()
+    .min(2)
+    .max(100)
+    .required()
+    .messages({
+      "string.empty": "Contact person name is required",
+      "string.min": "Contact person name must be at least 2 characters",
+      "string.max": "Contact person name cannot exceed 100 characters",
+    }),
+
+  email: Joi.string()
+    .email()
+    .required()
+    .messages({
+      "string.email": "Please provide a valid business email address",
+      "any.required": "Business email is required",
+    }),
+
+  phoneNumber: Joi.string()
+    .pattern(/^\+?[1-9]\d{9,14}$/)
+    .required()
+    .messages({
+      "string.pattern.base": "Please provide a valid phone number (10-15 digits)",
+      "any.required": "Phone number is required",
+    }),
+
+  numberOfPositions: Joi.number()
+    .integer()
+    .min(1)
+    .max(10000)
+    .required()
+    .messages({
+      "number.base": "Number of positions must be a number",
+      "number.min": "At least 1 position is required",
+      "number.max": "Number of positions cannot exceed 10000",
+      "any.required": "Number of positions to hire is required",
+    }),
+
+  jobDesignation: Joi.string()
+    .trim()
+    .min(2)
+    .max(200)
+    .required()
+    .messages({
+      "string.empty": "Job designation/role is required",
+      "string.min": "Job designation must be at least 2 characters",
+      "string.max": "Job designation cannot exceed 200 characters",
+    }),
+
+  experienceRequired: Joi.string()
+    .trim()
+    .required()
+    .messages({
+      "string.empty": "Experience requirement is required",
+    }),
+
+  servicesRequired: Joi.array()
+    .items(
+      Joi.string().valid(
+        "Permanent Staffing",
+        "Contract Staffing",
+        "Executive Search",
+        "Campus Hiring",
+        "Employer Branding",
+        "Resume Database Access",
+        "Other HR Solutions"
+      )
+    )
+    .min(1)
+    .required()
+    .messages({
+      "array.min": "At least one service must be selected",
+      "any.required": "Services required field is mandatory",
+      "any.only": "Invalid service selected",
+    }),
+
+  discussionPoints: Joi.string()
+    .trim()
+    .max(1000)
+    .allow(null, "")
+    .optional()
+    .messages({
+      "string.max": "Discussion points cannot exceed 1000 characters",
+    }),
+
+  privacyPolicyAccepted: Joi.boolean()
+    .valid(true)
+    .required()
+    .messages({
+      "any.only": "Privacy policy must be accepted",
+      "any.required": "Privacy policy acceptance is required",
+    }),
+});
 
 const enquiryUpdateSchema = Joi.object({
   status: Joi.string()
-    .valid("NEW", "IN_PROGRESS", "CONVERTED", "CLOSED")
-    .optional(),
+    .valid("New", "Contacted", "In Progress")
+    .optional()
+    .messages({
+      "any.only": "Invalid status. Must be New, Contacted, or In Progress",
+    }),
 
   assignedExecutiveId: Joi.string()
     .hex()
     .length(24)
+    .allow(null, "")
     .optional()
     .messages({
-      "string.length": "Invalid executive id",
+      "string.length": "Invalid executive ID",
+      "string.hex": "Invalid executive ID format",
     }),
 })
-  .min(1);
-
-// const enquiryNoteSchema = Joi.object({
-//   text: Joi.string().required().trim(),
-// });
+  .min(1)
+  .messages({
+    "object.min": "At least one field is required for update",
+  });
 
 const enquiryNoteSchema = Joi.object({
   text: Joi.string()
@@ -474,6 +622,7 @@ const enquiryNoteSchema = Joi.object({
       "string.empty": "Note cannot be empty",
       "string.min": "Note must be at least 5 characters",
       "string.max": "Note cannot exceed 1000 characters",
+      "any.required": "Note text is required",
     }),
 });
 
@@ -903,6 +1052,7 @@ module.exports = {
   paymentRefundSchema,
   createJobSchema,
   updateJobSchema,
+  enquiryCreateSchema,
   enquiryUpdateSchema,
   enquiryNoteSchema,
   registrationFeeSchema,

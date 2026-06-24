@@ -1,111 +1,151 @@
-const mongoose = require('mongoose');
+const EnquiryService = require("../Services/EnquiryService");
+const AppError = require("../errors/AppError");
+const {HttpStatusCode} = require("axios");
 
-const recruiterRegistration = require("../Models/RecruiterRegestration.HR");
-
-const companyEnquiry = async (req, res) => {
+/**
+ * Public company enquiry submission from website
+ * No authentication required
+ */
+const companyEnquiry = async (req, res, next) => {
     try {
         const {
-            CompanyName,
-            CompanyWebsite,
-            CompanySize,
-            ContactPersonName,
-            BusinessEmailID,
-            PhoneNumber,
-            Industry,
-            NumberOfPositionToHire,
-            JobDesignation,
-            ExperienceRequired,
-            NeedYourServiceIn,
-            PointOfDiscuissionForCallBAckRequest
+            companyName,
+            companyWebsite,
+            companySize,
+            industry,
+            contactPerson,
+            email,
+            phoneNumber,
+            numberOfPositions,
+            jobDesignation,
+            experienceRequired,
+            servicesRequired,
+            discussionPoints,
+            privacyPolicyAccepted
         } = req.body;
-        const newCompanyEnquiry = new recruiterRegistration({
-            CompanyName,
-            CompanyWebsite,
-            CompanySize,
-            ContactPersonName,
-            BusinessEmailID,
-            PhoneNumber,
-            Industry,
 
-            NumberOfPositionToHire,
-            JobDesignation,
-            ExperienceRequired,
-            NeedYourServiceIn,
-            PointOfDiscuissionForCallBAckRequest
+        const newEnquiry = await EnquiryService.createEnquiry({
+            companyName,
+            companyWebsite,
+            companySize,
+            industry,
+            contactPerson,
+            email,
+            phoneNumber,
+            numberOfPositions,
+            jobDesignation,
+            experienceRequired,
+            servicesRequired,
+            discussionPoints,
+            privacyPolicyAccepted
         });
 
-        await newCompanyEnquiry.save();
-        return res.status(201).json({success: true, message: "Company enquiry submitted successfully"});
-
+        return res.status(201).json({
+            success: true,
+            message: "Company enquiry submitted successfully. Our team will contact you soon.",
+            data: {
+                enquiryId: newEnquiry._id
+            }
+        });
     } catch (error) {
-        console.error("Error in companyEnquiry:", error);
-        return res.status(500).json({success: false, message: "Internal Server Error"});
+        next(error);
     }
 };
 
-const getAllEnquiries = async (req, res) => {
+/**
+ * Get all enquiries with stats (for admin dashboard)
+ * Requires authentication
+ */
+const getAllEnquiries = async (req, res, next) => {
     try {
-        const enquiries = await recruiterRegistration.find();
-        const TotalEnquiries = enquiries.length;
-        const TodayEnquiries = enquiries.filter(enquiry => {
-            const today = new Date();
-            const enquiryDate = new Date(enquiry.Enquirydate);
-            return enquiryDate.toDateString() === today.toDateString();
-        }).length;
+        const {page = 1, limit = 50, search = "", status = ""} = req.query;
 
-        const monthlyEnquiries = enquiries.filter(enquiry => {
-            const today = new Date();
-            const enquiryDate = new Date(enquiry.Enquirydate);
-            return enquiryDate.getMonth() === today.getMonth() && enquiryDate.getFullYear() === today.getFullYear();
-        }).length;
+        // Get stats
+        const stats = await EnquiryService.getEnquiryStats();
 
-        const weeklyEnquiries = enquiries.filter(enquiry => {
-            const today = new Date();
-            const enquiryDate = new Date(enquiry.Enquirydate);
-            const oneWeekAgo = new Date(today.getTime() - 7 * 24 * 60 * 60 * 1000);
-            return enquiryDate >= oneWeekAgo && enquiryDate <= today;
-        }).length;
+        // Get enquiries list
+        const result = await EnquiryService.getEnquiries({
+            page,
+            limit,
+            search,
+            status,
+        });
+
         return res.status(200).json({
             success: true,
-            TotalEnquiries,
-            TodayEnquiries,
-            monthlyEnquiries,
-            weeklyEnquiries,
-            data: enquiries
+            message: "Enquiries retrieved successfully",
+            data: {
+                stats: {
+                    totalEnquiries: stats.total,
+                    todayEnquiries: stats.today,
+                    monthlyEnquiries: stats.thisMonth,
+                    weeklyEnquiries: stats.thisWeek,
+                },
+                enquiries: result.enquiries,
+                total: result.total,
+                page: Number(page),
+                limit: Number(limit),
+            }
         });
     } catch (error) {
-        console.error("Error in getAllEnquiries:", error);
-        return res.status(500).json({success: false, message: "Internal Server Error"});
+        next(error);
     }
 };
 
-
-const getEnquiryById = async (req, res) => {
+/**
+ * Get enquiry by ID
+ * Requires authentication
+ */
+const getEnquiryById = async (req, res, next) => {
     try {
-        const enquiry = await recruiterRegistration.findById(req.params.id);
-        return res.status(200).json({success: true, data: enquiry});
+        const {id} = req.params;
+        const enquiry = await EnquiryService.getEnquiryById(id);
+
+        return res.status(200).json({
+            success: true,
+            message: "Enquiry details retrieved successfully",
+            data: {
+                enquiry
+            }
+        });
     } catch (error) {
-        console.error("Error in getEnquiryById:", error);
-        return res.status(500).json({success: false, message: "Internal Server Error"});
+        next(error);
     }
 };
 
-
-const updateEnquiryStatus = async (req, res) => {
+/**
+ * Update enquiry status
+ * Requires authentication
+ */
+const updateEnquiryStatus = async (req, res, next) => {
     try {
-        const {status} = req.body;
-        const updatedEnquiry = await recruiterRegistration.findByIdAndUpdate(
-            req.params.id,
-            {status},
-            {new: true}
+        const {id} = req.params;
+        const {status, assignedExecutiveId} = req.body;
+        const ipAddress = req.ip || req.headers["x-forwarded-for"] || "";
+
+        // Validate user is authenticated
+        if (!req.user || !req.user.id) {
+            throw new AppError("Authentication required", HttpStatusCode.Unauthorized, "AUTH_REQUIRED");
+        }
+
+        const updatedEnquiry = await EnquiryService.updateEnquiry(
+            id,
+            {status, assignedExecutiveId},
+            req.user,
+            ipAddress
         );
-        return res.status(200).json({success: true, data: updatedEnquiry});
+
+        return res.status(200).json({
+            success: true,
+            message: "Enquiry status updated successfully",
+            data: {
+                enquiry: updatedEnquiry
+            }
+        });
     } catch (error) {
-        console.error("Error in updateEnquiryStatus:", error);
-        return res.status(500).json({success: false, message: "Internal Server Error"});
+        next(error);
     }
 };
-
 
 module.exports = {
     companyEnquiry,
