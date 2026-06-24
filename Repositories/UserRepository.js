@@ -32,6 +32,10 @@ class UserRepository {
     async delete(id) {
         return await User.findByIdAndDelete(id);
     }
+
+    async find(options) {
+        return await User.find(options);
+    }
 }
 
 module.exports = new UserRepository();

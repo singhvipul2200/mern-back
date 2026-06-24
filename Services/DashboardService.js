@@ -5,7 +5,7 @@ const Payment = require("../Models/Payment");
 const AuditLogRepository = require("../Repositories/AuditLogRepository");
 const NotificationRepository = require("../Repositories/NotificationRepository");
 
-class DashboardService {
+class AdminDashboardService {
     async getDashboardSummary() {
         const [stats, revenue, monthlyStats] = await Promise.all([
             this.getStats(),
@@ -21,7 +21,6 @@ class DashboardService {
     }
 
     async getStats() {
-        // 1. Candidate statistics aggregation
         const candidateStats = await StudentDetails.aggregate([
             {
                 $group: {
@@ -209,4 +208,4 @@ class DashboardService {
     }
 }
 
-module.exports = new DashboardService();
+module.exports = new AdminDashboardService();
