@@ -387,6 +387,12 @@ class StudentService {
 
         return new StudentDetailsResponse(student, details);
     }
+
+    async getAllStudents() {
+        const response = await UserRepo.find({role: "STUDENT"});
+
+        return response;
+    }
 }
 
 module.exports = new StudentService();
