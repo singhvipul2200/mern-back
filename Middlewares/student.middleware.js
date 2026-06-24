@@ -1,4 +1,4 @@
-const StudentRepository = require("../Repositories/StudentRepository");
+const UserRepo = require("../Repositories/UserRepository");
 const AppError = require("../errors/AppError");
 const {HttpStatusCode} = require("axios");
 const JwtService = require("../Services/JwtService");
@@ -15,10 +15,14 @@ async function studentMiddleware(req, res, next) {
 
     const payload = JwtService.verifyToken(token, TokenType.AUTH);
 
-    const student = await StudentRepository.findById(payload.id);
+    const student = await UserRepo.findById(payload.id);
 
     if (!student) {
         throw new AppError("User not found", HttpStatusCode.Unauthorized, "USER_NOT_FOUND");
+    }
+
+    if (student.role !== "STUDENT") {
+        throw new AppError("You are not allowed to access this resource", HttpStatusCode.Forbidden, "NOT_ALLOWED");
     }
 
     req.student = student;

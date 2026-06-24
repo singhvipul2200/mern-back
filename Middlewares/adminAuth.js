@@ -1,48 +1,58 @@
-const jwt = require("jsonwebtoken");
 const AdminUserRepository = require("../Repositories/AdminUserRepository");
+const AppError = require("../errors/AppError");
+const { HttpStatusCode } = require("axios");
+const JwtService = require("../Services/JwtService");
+const TokenType = require("../Utils/TokenType");
 
 const isAuthenticated = async (req, res, next) => {
-    try {
-        const token =
-            req.cookies?.token ||
-            req.headers?.authorization?.replace("Bearer ", "");
 
-        if (!token) {
-            return res.status(401).json({success: false, message: "Authentication token missing"});
-        }
+const authHeader = req.headers.authorization;
 
-        const decoded = jwt.verify(token, process.env.JWT_SECRET);
+if (!authHeader?.startsWith("Bearer ")) {
+    throw new AppError(
+        "Jwt token is missing",
+        HttpStatusCode.Unauthorized,
+        "TOKEN_MISSING"
+    );
+}
 
-        // Check if user still exists and is active
-        const adminUser = await AdminUserRepository.findById(decoded.id);
-        if (!adminUser) {
-            return res.status(401).json({success: false, message: "User account no longer exists"});
-        }
+const token = authHeader.substring(7);
 
-        if (adminUser.status === "Inactive") {
-            return res.status(401).json({success: false, message: "Admin account is deactivated"});
-        }
+const payload = JwtService.verifyToken(
+    token,
+    TokenType.AUTH
+);
 
-        // Attach decoded user information to the request object
-        req.user = {
-            id: adminUser._id,
-            email: adminUser.email,
-            role: adminUser.role,
-            fullName: adminUser.fullName,
-        };
+const adminUser =
+    await AdminUserRepository.findById(payload.id);
 
-        next();
-    } catch (error) {
-        let message = "Authentication failed";
-        if (error.name === "TokenExpiredError") {
-            message = "Token has expired, please refresh your session";
-        } else if (error.name === "JsonWebTokenError") {
-            message = "Invalid authentication token";
-        }
-        return res.status(401).json({success: false, message});
-    }
+    if (!adminUser) {
+    throw new AppError(
+        "Admin account no longer exists",
+        HttpStatusCode.Unauthorized,
+        "ADMIN_NOT_FOUND"
+    );
+}
+
+if (adminUser.status === "Inactive") {
+    throw new AppError(
+        "Admin account is deactivated",
+        HttpStatusCode.Forbidden,
+        "ACCOUNT_INACTIVE"
+    );
+}
+
+req.user = {
+    id: adminUser._id,
+    email: adminUser.email,
+    role: adminUser.role,
+    fullName: adminUser.fullName,
+};
+
+next();
+
 };
 
 module.exports = {
-    isAuthenticated,
+isAuthenticated,
 };

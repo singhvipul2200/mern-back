@@ -1,11 +1,10 @@
 const AdminUser = require("../Models/AdminUser");
 const WebsiteMetrics = require("../Models/WebsiteMetric");
 const RegistrationSettings = require("../Models/RegistrationSetting");
+const UseRepo = require("../Repositories/UserRepository");
+const bcrypt = require("bcrypt");
 
 async function saveDummyData() {
-    await saveDummyAdmin();
-    console.log("Dummy Admin Saved!");
-
     await saveDummyMetrics();
     console.log("Dummy Metrics Saved!");
 
@@ -14,33 +13,9 @@ async function saveDummyData() {
 
     await saveDummyJobs();
     console.log("Dummy Jobs Saved!");
-}
 
-async function saveDummyAdmin() {
-    if (await AdminUser.exists({email: "admin@test.com"})) {
-        console.log("\x1b[32m");
-        console.log("Admin User was already exists printing hardcoded admin...");
-        console.log("Email: admin@test.com");
-        console.log("Password: admin@123");
-
-        console.log("\x1b[0m");
-        return;
-    }
-
-    const response = await AdminUser.create({
-        fullName: "Admin User",
-        email: "admin@test.com",
-        password: "admin@123",
-        mobileNumber: "9876543210",
-        role: "SUPER_ADMIN",
-        status: "Active"
-    });
-
-    console.log("Admin User saved successfully.");
-    console.log(response);
-
-    console.log("Email: ", response?.email);
-    console.log("Password: ", response?.password);
+    await saveAdmin();
+    console.log("Dummy Admin Saved!");
 }
 
 async function saveDummyMetrics() {
@@ -141,6 +116,26 @@ async function saveDummyJobs() {
     } catch (error) {
         console.error("Error inserting dummy jobs:", error);
     }
+}
+
+async function saveAdmin() {
+    console.log("email: ", "admin@test.com");
+    console.log("password: ", "admin@123");
+    if (await UseRepo.existsByEmail("admin@test.com")) {
+        console.log("Admin user already exists.");
+        return;
+    }
+
+    const user = {
+        name: "Admin User",
+        email: "admin@test.com",
+        password: await bcrypt.hash("admin@123", 12),
+        active: true,
+        locked: false,
+        role: "SUPER_ADMIN",
+    }
+
+    await UseRepo.create(user);
 }
 
 module.exports = saveDummyData;

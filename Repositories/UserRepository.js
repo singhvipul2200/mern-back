@@ -2,31 +2,35 @@ const User = require("../Models/User");
 
 class UserRepository {
     async create(data) {
-        return User.create(data);
+        return await User.create(data);
     }
 
     async findById(id) {
-        return User.findById(id);
+        return await User.findById(id);
     }
 
     async findByEmail(email) {
-        return User.findOne({ email });
+        return await User.findOne({email});
     }
 
     async findAll() {
-        return User.find();
+        return await User.find();
     }
 
     async update(id, data) {
-        return User.findByIdAndUpdate(
+        return await User.findByIdAndUpdate(
             id,
             data,
-            { new: true }
+            {new: true}
         );
     }
 
+    async existsByEmail(email) {
+        return await User.exists({email});
+    }
+
     async delete(id) {
-        return User.findByIdAndDelete(id);
+        return await User.findByIdAndDelete(id);
     }
 }
 
