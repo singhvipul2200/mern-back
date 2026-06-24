@@ -1,9 +1,9 @@
-const StudentRepo = require("../repositories/StudentRepository");
+const StudentRepo = require("../Repositories/StudentRepository");
 const PaymentService = require("../Services/PaymentService");
-const PaymentRepository = require("../repositories/PaymentRepository");
-const RegistrationSettings = require("../models/RegistrationSetting");
+const PaymentRepository = require("../Repositories/PaymentRepository");
+const RegistrationSettings = require("../Models/RegistrationSetting");
 const validatePersonalDetails = require("../Validations/validatePersonalDetails");
-const StudentDetailsRepository = require("../repositories/StudentDetailsRepository");
+const StudentDetailsRepository = require("../Repositories/StudentDetailsRepository");
 const crypto = require("crypto");
 const {HttpStatusCode} = require("axios");
 const AppError = require("../errors/AppError");
@@ -251,149 +251,131 @@ class StudentService {
         return await StudentRepo.findById(id);
     }
 
-    async savePersonalDetails(personalData, student) {
-        const {isValid, errors, data} = validatePersonalDetails(personalData);
-
-        if (!isValid) {
-            throw new AppError("Some details are missing", HttpStatusCode.UnprocessableEntity, "", errors);
-        }
-
-        let details = student.details;
-
-        if (details) {
-            details = await StudentDetailsRepository.findById(details._id);
-        } else {
-            details = await StudentDetailsRepository.create(student);
-            student.details = details;
-            await student.save();
-        }
-
-        details.personal = data;
-        await details.save();
-
-        return {success: true, message: "Successfully Saved Personal Details"};
-    }
-
-    async saveEducationDetails(data, student) {
-        const {highestQualification, college, collegeState, branch, passingYear} = data;
-
-        if (!student.details) {
+    async saveDetails(data, student) {
+        if (student.details) {
             throw new AppError(
-                "Please personal details first",
-                HttpStatusCode.UnprocessableEntity,
-                "MISSING_PERSONAL_DETAILS",
+                "You have already submitted your details",
+                HttpStatusCode.Conflict,
+                "DETAILS_ALREADY_SUBMITTED"
             );
         }
 
-        const details = await StudentDetailsRepository.findById(student.details._id);
+        const {personal, education, professional, career} = data;
 
-        if (!details || !details.personal) {
-            throw new AppError("Please fill personal details first", HttpStatusCode.UnprocessableEntity, "MISSING_PERSONAL_DETAILS");
-        }
-
-        details.education = {
-            highestQualification: highestQualification,
-            college: college,
-            collegeState: collegeState,
-            branch: branch,
-            yearOfPassing: passingYear,
-        };
-
-        await details.save();
-
-        return {success: true, message: "Successfully Saved Education details"};
-    }
-
-    async saveExperienceDetails(data, student) {
-        const {employmentStatus, hasFullTimeExperience, workExperience} = data;
-
-        if (!student.details) {
-            throw new AppError(
-                "Please personal details first",
-                HttpStatusCode.UnprocessableEntity,
-                "MISSING_PERSONAL_DETAILS",
-            );
-        }
-
-        const details = await StudentDetailsRepository.findById(student.details._id);
-
-        if (!details || !details.education) {
-            throw new AppError("education details missing", HttpStatusCode.UnprocessableEntity, "MISSING_EDUCATION_DETAILS")
-        }
-
-
-        details.experience = {
-            employmentStatus,
-            hasFullTimeExperience,
-            workExperience
-        }
-
-        await details.save();
-
-        return {success: true, message: "experience details saved successfully"};
-    }
-
-    async saveCareerDetails(data, student) {
         const {
-            preferredJobRoles,
+            country,
+            fullName,
+            email,
+            dateOfBirth,
+            gender,
+            whatsappNumber,
+            mobileNumber,
+            currentState,
+            currentCity,
+            currentPincode,
+            currentAddress,
+            PermanentState,
+            PermanentCity,
+            permanentPincode,
+            permanentAddress,
+            maritalStatus,
+            preferredCommunicationLanguage,
+        } = personal;
+
+        const {
+            highestQualification,
+            collegeName,
+            collegeState,
+            branchSpecialization,
+            passingYear,
+        } = education;
+
+        const {
+            employmentStatus,
+            hasExperience,
+            totalExperience,
+        } = professional;
+
+        const {
+            preferredJobRole,
             candidateType,
-            workMode,
+            workModes,
             preferredLocations,
             willingToRelocate,
-            preferredShift,
+            shifts,
             expectedSalary,
             salaryCurrency,
             availabilityToJoin,
-            comfortableWithInternationalClients,
-            comfortableWithInternationalTimezone,
-            keySkills,
+            internationalClients,
+            usTimezone,
+            skills,
             resumeLink,
             githubProfile,
             linkedinProfile,
             portfolioWebsite,
-        } = data;
+        } = career;
 
-        if (!student.details) {
-            throw new AppError(
-                "Please personal details first",
-                HttpStatusCode.UnprocessableEntity,
-                "MISSING_PERSONAL_DETAILS",
-            );
-        }
+        let details = {student}
 
-        const details = await StudentDetailsRepository.findById(student.details._id);
+        details.personalDetails = {
+            dateOfBirth,
+            gender: gender.toUpperCase(),
+            whatsappNumber,
+            mobileNumber,
+            currentAddress: {
+                state: currentState,
+                city: currentCity,
+                pincode: currentPincode,
+                fullAddress: currentAddress,
+            },
+            permanentAddress: {
+                state: PermanentState,
+                city: PermanentCity,
+                pincode: permanentPincode,
+                fullAddress: permanentAddress,
+            },
+            nationality: country,
+            maritalStatus: maritalStatus.toUpperCase(),
+            preferredCommunicationLanguage: preferredCommunicationLanguage.toUpperCase(),
+        };
 
-        if (!details || !details.experience) {
-            throw new AppError(
-                "Please fill education details first",
-                HttpStatusCode.UnprocessableEntity,
-                "MISSING_EDUCATION_DETAILS"
-            );
-        }
+        details.educationDetails = {
+            highestQualification,
+            collegeName,
+            collegeState,
+            branch: branchSpecialization,
+            yearOfPassing: Number(passingYear),
+        };
+
+        details.experienceDetails = {
+            currentEmploymentStatus: employmentStatus?.toUpperCase(),
+            hasProfessionalExperience: hasExperience,
+            totalWorkExperience: hasExperience ? totalExperience : undefined,
+        };
 
         details.careerDetails = {
-            preferredJobRoles,
+            preferredJobRoles: preferredJobRole.split(",").map(r => r.trim()),
             candidateType,
-            workMode,
-            preferredLocations,
+            workMode: workModes,
+            preferredLocations: preferredLocations.split(",").map(l => l.trim()),
             willingToRelocate,
-            preferredShift,
-            expectedSalary,
+            preferredShift: shifts,
+            expectedSalaryCTC: Number(expectedSalary),
             salaryCurrency,
             availabilityToJoin,
-            comfortableWithInternationalClients,
-            comfortableWithInternationalTimezone,
-            keySkills,
+            comfortableWithInternationalClients: internationalClients === "Yes",
+            comfortableWithInternationalTimezone: usTimezone === "Yes",
+            keySkills: skills,
             resumeLink,
-            githubProfile,
-            linkedinProfile,
-            portfolioWebsite,
+            githubProfile: githubProfile || undefined,
+            linkedinProfile: linkedinProfile || undefined,
+            portfolioWebsite: portfolioWebsite || undefined,
         };
-        
-        await details.save();
-        student.profileCompleted = true;
+
+        student.details = await StudentDetailsRepository.create(details);
         await student.save();
-        return {success: true, message: "Successfully saved career details"};
+
+        return {success: true, message: "Details saved successfully"};
     }
 
     async getProfile(student) {

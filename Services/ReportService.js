@@ -1,7 +1,7 @@
-const StudentDetails = require("../models/studentDetails");
-const Payment = require("../models/Payment");
-const Job = require("../models/Job");
-const CompanyEnquiry = require("../models/CompanyEnquiry");
+const StudentDetails = require("../Models/studentDetails");
+const Payment = require("../Models/Payment");
+const Job = require("../Models/Job");
+const CompanyEnquiry = require("../Models/CompanyEnquiry");
 
 class ReportService {
     async getCandidateReport() {

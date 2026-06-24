@@ -1,4 +1,4 @@
-const StudentRepository = require("../repositories/StudentRepository");
+const StudentRepository = require("../Repositories/StudentRepository");
 const AppError = require("../errors/AppError");
 const {HttpStatusCode} = require("axios");
 const JwtService = require("../Services/JwtService");

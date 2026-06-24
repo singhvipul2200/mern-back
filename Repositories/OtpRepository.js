@@ -1,4 +1,4 @@
-const OTP = require('../models/OTP');
+const OTP = require('../Models/OTP');
 
 class OtpRepository {
     async create(data) {

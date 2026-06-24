@@ -1,5 +1,4 @@
 const SupportService = require("../Services/SupportService");
-const Students = require("../models/student.model");
 
 class SupportController {
     async getSupportTeam(req, res, next) {
@@ -13,10 +12,7 @@ class SupportController {
                 },
             });
         } catch (error) {
-            return res.status(500).json({
-                success: false,
-                message: "Failed to retrieve support team: " + error.message,
-            });
+            next(error);
         }
     }
 
@@ -32,10 +28,7 @@ class SupportController {
                 },
             });
         } catch (error) {
-            return res.status(404).json({
-                success: false,
-                message: error.message || "Support member not found",
-            });
+            next(error);
         }
     }
 
@@ -51,10 +44,7 @@ class SupportController {
                 },
             });
         } catch (error) {
-            return res.status(400).json({
-                success: false,
-                message: error.message || "Failed to create support team account",
-            });
+            next(error);
         }
     }
 
@@ -71,10 +61,7 @@ class SupportController {
                 },
             });
         } catch (error) {
-            return res.status(400).json({
-                success: false,
-                message: error.message || "Failed to update support team account",
-            });
+            next(error);
         }
     }
 
@@ -89,10 +76,7 @@ class SupportController {
                 data: {},
             });
         } catch (error) {
-            return res.status(400).json({
-                success: false,
-                message: error.message || "Failed to delete support team account",
-            });
+            next(error);
         }
     }
 
@@ -109,10 +93,7 @@ class SupportController {
                 },
             });
         } catch (error) {
-            return res.status(400).json({
-                success: false,
-                message: error.message || "Failed to toggle status",
-            });
+            next(error);
         }
     }
 }

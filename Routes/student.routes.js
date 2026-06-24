@@ -5,11 +5,7 @@ const StudentController = require("../Controllers/StudentController");
 
 router.use(studentMiddleware);
 
-router.post("/personal", StudentController.personalDetails);
-router.post("/education", StudentController.educationDetails);
-router.post("/experience", StudentController.experienceDetails);
-router.post("/career", StudentController.careerDetails);
-
+router.post("/details", StudentController.saveDetails);
 router.get("/profile", StudentController.getProfile);
 router.get("/profile/details", StudentController.getDetails);
 

@@ -1,4 +1,4 @@
-const PaymentRepository = require("../repositories/PaymentRepository");
+const PaymentRepository = require("../Repositories/PaymentRepository");
 const NotificationService = require("./NotificationService");
 const AuditLogService = require("./AuditLogService");
 const getRazorpayInstance = require("../RazorpayInstance");

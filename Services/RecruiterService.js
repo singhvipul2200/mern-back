@@ -1,8 +1,11 @@
-const RecruiterRepository = require("../repositories/RecruiterRepository");
-const AdminUserRepository = require("../repositories/AdminUserRepository");
+const RecruiterRepository = require("../Repositories/RecruiterRepository");
+const AdminUserRepository = require("../Repositories/AdminUserRepository");
 const AuditLogService = require("./AuditLogService");
-const JobPosting = require("../models/JobPostingmodel.HR");
-const StudentDetails = require("../models/studentDetails");
+const JobPosting = require("../Models/JobPostingmodel.HR");
+const StudentDetails = require("../Models/studentDetails");
+const AppError = require("../errors/AppError");
+const {HttpStatusCode} = require("axios");
+const NotificationTriggerService = require("./NotificationTriggerService");
 
 class RecruiterService {
     async getRecruiters() {
@@ -12,7 +15,7 @@ class RecruiterService {
     async getRecruiterById(id) {
         const recruiter = await RecruiterRepository.findById(id);
         if (!recruiter) {
-            throw new Error("Recruiter account not found");
+            throw new AppError("Recruiter account not found", HttpStatusCode.NotFound, "RECRUITER_NOT_FOUND");
         }
 
         // Dynamic stats computation
@@ -57,7 +60,7 @@ class RecruiterService {
         // Check if user already exists
         const existing = await AdminUserRepository.findByEmail(email);
         if (existing) {
-            throw new Error("Email ID is already registered");
+            throw new AppError("Email ID is already registered", HttpStatusCode.Conflict, "EMAIL_EXISTS");
         }
 
         // 1. Create AdminUser record
@@ -88,13 +91,19 @@ class RecruiterService {
             ipAddress,
         });
 
+        // Populate adminUser for notification
+        const populatedRecruiter = await RecruiterRepository.findById(recruiterDetail._id);
+
+        // Send welcome notification (email + in-app)
+        await NotificationTriggerService.notifyRecruiterCreated(populatedRecruiter);
+
         return await this.getRecruiterById(recruiterDetail._id);
     }
 
     async updateRecruiter(id, updateData, creatorUser, ipAddress = "") {
         const recruiter = await RecruiterRepository.findById(id);
         if (!recruiter) {
-            throw new Error("Recruiter account not found");
+            throw new AppError("Recruiter account not found", HttpStatusCode.NotFound, "RECRUITER_NOT_FOUND");
         }
 
         const {fullName, mobileNumber, expiryDate} = updateData;
@@ -133,7 +142,7 @@ class RecruiterService {
     async deleteRecruiter(id, creatorUser, ipAddress = "") {
         const recruiter = await RecruiterRepository.findById(id);
         if (!recruiter) {
-            throw new Error("Recruiter account not found");
+            throw new AppError("Recruiter account not found", HttpStatusCode.NotFound, "RECRUITER_NOT_FOUND");
         }
 
         const email = recruiter.adminUser.email;
@@ -153,12 +162,12 @@ class RecruiterService {
 
     async toggleStatus(id, {status}, creatorUser, ipAddress = "") {
         if (!["Active", "Inactive"].includes(status)) {
-            throw new Error("Invalid status. Must be Active or Inactive.");
+            throw new AppError("Invalid status. Must be Active or Inactive", HttpStatusCode.BadRequest, "INVALID_STATUS");
         }
 
         const recruiter = await RecruiterRepository.findById(id);
         if (!recruiter) {
-            throw new Error("Recruiter account not found");
+            throw new AppError("Recruiter account not found", HttpStatusCode.NotFound, "RECRUITER_NOT_FOUND");
         }
 
         await AdminUserRepository.update(recruiter.adminUser._id, {status});
@@ -173,6 +182,39 @@ class RecruiterService {
             details: {email: recruiter.adminUser.email, status},
             ipAddress,
         });
+
+        // Populate adminUser for notification
+        const updatedRecruiter = await RecruiterRepository.findById(id);
+
+        // Send status change notification (email + in-app)
+        await NotificationTriggerService.notifyStatusChange(updatedRecruiter, status);
+
+        return await this.getRecruiterById(id);
+    }
+
+    async updatePermissions(id, {permissions}, creatorUser, ipAddress = "") {
+        const recruiter = await RecruiterRepository.findById(id);
+        if (!recruiter) {
+            throw new AppError("Recruiter account not found", HttpStatusCode.NotFound, "RECRUITER_NOT_FOUND");
+        }
+
+        // Update permissions
+        await RecruiterRepository.update(id, {permissions});
+
+        // Log Audit
+        await AuditLogService.log({
+            actorId: creatorUser.id,
+            actorEmail: creatorUser.email,
+            action: "HR_RECRUITER_PERMISSIONS_UPDATE",
+            module: "RecruiterManagement",
+            targetId: id,
+            details: {email: recruiter.adminUser.email, permissions},
+            ipAddress,
+        });
+
+        // Populate and send notification
+        const updatedRecruiter = await RecruiterRepository.findById(id);
+        await NotificationTriggerService.notifyPermissionsUpdated(updatedRecruiter);
 
         return await this.getRecruiterById(id);
     }

@@ -1,8 +1,15 @@
 require("dotenv").config();
 const app = require("./app");
 const connectDb = require("./Config/db");
+const scheduleRecruiterExpiryCheck = require("./Jobs/recruiterExpiryCheck");
 
-connectDb().then(() => console.log("Connected to Database"));
+connectDb().then(() => {
+    console.log("Connected to Database");
+    
+    // Initialize scheduled cron jobs
+    scheduleRecruiterExpiryCheck();
+    console.log("✓ Cron jobs initialized");
+});
 
 const PORT = process.env.PORT || 5001;
 app.listen(PORT, () => {

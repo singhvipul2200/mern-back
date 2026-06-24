@@ -1,48 +1,168 @@
-const SupportService = require("../Services/SupportService");
-const Students = require("../models/student.model");
+const StudentSignup = require("../Models/StudentSignup");
+const StudentDetails = require("../Models/studentDetails");
+const CandidateReview = require("../Models/CandidateReview");
+const AppError = require("../errors/AppError");
+const {HttpStatusCode} = require("axios");
 
 class SupportDashboardController {
-    async getDashboardData(req, res) {
+    async getDashboardData(req, res, next) {
         try {
-            console.log("Inside Dashboard Controller");
-            const students = await Students.find().populate("additionalDetails");
+            // Get all students with their details
+            const students = await StudentSignup.find({active: true})
+                .select("-password -__v")
+                .lean();
 
-            console.log("Students:", students);
+            // Get student IDs
+            const studentIds = students.map(s => s._id);
 
-            const filteredStudents = students.filter((student) => student.additionalDetails);
+            // Get all student details
+            const studentDetails = await StudentDetails.find({
+                student: {$in: studentIds}
+            }).lean();
 
-            const response = {
-                total: filteredStudents.length,
-                pendingReview: 50,
-                approved: 896,
-                rejected: 200,
-                students: filteredStudents.map(student => {
-                    const obj = student.toObject();
-                    delete obj.password;
-                    delete obj.__v
-                    delete obj._id;
-                    obj.id = student.id;
-                    return obj;
-                }),
-            }
+            // Get all reviews
+            const reviews = await CandidateReview.find({
+                candidate: {$in: studentIds}
+            }).lean();
 
-            return res.status(200).json(response);
-        } catch (error) {
-            return res.status(500).json({
-                success: false,
-                message: "An unexpected error occurred",
+            // Create lookup maps
+            const detailsMap = {};
+            studentDetails.forEach(detail => {
+                detailsMap[detail.student.toString()] = detail;
             });
+
+            const reviewMap = {};
+            reviews.forEach(review => {
+                reviewMap[review.candidate.toString()] = review;
+            });
+
+            // Calculate stats
+            let pendingReview = 0;
+            let approved = 0;
+            let rejected = 0;
+
+            const enrichedStudents = students.map(student => {
+                const detail = detailsMap[student._id.toString()];
+                const review = reviewMap[student._id.toString()];
+
+                // Determine status
+                let reviewStatus = "PENDING";
+                if (review) {
+                    reviewStatus = review.status;
+                    if (review.status === "APPROVED") approved++;
+                    else if (review.status === "REJECTED") rejected++;
+                } else {
+                    pendingReview++;
+                }
+
+                return {
+                    id: student._id,
+                    fullName: student.fullName,
+                    email: student.email,
+                    mobileNumber: student.mobileNumber,
+                    active: student.active,
+                    registeredAt: student.createdAt,
+                    profileCompleted: detail?.profileCompleted || false,
+                    reviewStatus,
+                    reviewComments: review?.comments || null,
+                    reviewedAt: review?.reviewedAt || null,
+                };
+            });
+
+            return res.status(200).json({
+                success: true,
+                message: "Dashboard data retrieved successfully",
+                data: {
+                    stats: {
+                        total: students.length,
+                        pendingReview,
+                        approved,
+                        rejected,
+                    },
+                    students: enrichedStudents,
+                },
+            });
+        } catch (error) {
+            next(error);
         }
     }
 
-    async approveStudent(req, res) {
-        const {id} = req.params;
+    async approveStudent(req, res, next) {
+        try {
+            const {id} = req.params;
+            const {comments} = req.body;
 
-        const student = Students.findById(id);
+            // Validate student exists
+            const student = await StudentSignup.findById(id);
+            if (!student) {
+                throw new AppError("Student not found", HttpStatusCode.NotFound, "STUDENT_NOT_FOUND");
+            }
+
+            // Check if already reviewed
+            const existingReview = await CandidateReview.findOne({candidate: id});
+            if (existingReview) {
+                throw new AppError("Student has already been reviewed", HttpStatusCode.Conflict, "ALREADY_REVIEWED");
+            }
+
+            // Create approval review
+            const review = await CandidateReview.create({
+                candidate: id,
+                reviewedBy: req.user.id,
+                status: "APPROVED",
+                comments: comments || "Profile approved",
+            });
+
+            return res.status(200).json({
+                success: true,
+                message: "Student approved successfully",
+                data: {
+                    review,
+                },
+            });
+        } catch (error) {
+            next(error);
+        }
     }
 
-    async rejectStudent(req, res) {
-        const {id} = req.params;
+    async rejectStudent(req, res, next) {
+        try {
+            const {id} = req.params;
+            const {comments} = req.body;
+
+            if (!comments || comments.trim().length === 0) {
+                throw new AppError("Rejection reason is required", HttpStatusCode.BadRequest, "COMMENTS_REQUIRED");
+            }
+
+            // Validate student exists
+            const student = await StudentSignup.findById(id);
+            if (!student) {
+                throw new AppError("Student not found", HttpStatusCode.NotFound, "STUDENT_NOT_FOUND");
+            }
+
+            // Check if already reviewed
+            const existingReview = await CandidateReview.findOne({candidate: id});
+            if (existingReview) {
+                throw new AppError("Student has already been reviewed", HttpStatusCode.Conflict, "ALREADY_REVIEWED");
+            }
+
+            // Create rejection review
+            const review = await CandidateReview.create({
+                candidate: id,
+                reviewedBy: req.user.id,
+                status: "REJECTED",
+                comments,
+            });
+
+            return res.status(200).json({
+                success: true,
+                message: "Student rejected successfully",
+                data: {
+                    review,
+                },
+            });
+        } catch (error) {
+            next(error);
+        }
     }
 }
 

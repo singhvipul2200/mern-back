@@ -10,9 +10,9 @@ const HR = require("./Routes/Routes.HR");
 const adminRoutes = require("./Routes/admin.routes");
 const publicRoutes = require("./Routes/publicRoutes");
 
-const {mongoSanitizer} = require("./Middlewares/mongoSanitize");
-const {xssSanitizer} = require("./Middlewares/xss");
-const {swaggerUi, swaggerSpec} = require("./Docs/swagger");
+const { mongoSanitizer } = require("./Middlewares/mongoSanitize");
+const { xssSanitizer } = require("./Middlewares/xss");
+const { swaggerUi, swaggerSpec } = require("./Docs/swagger");
 const supportDashboardRoutes = require("./Routes/admin/supportDashboard.routes");
 const errorHandler = require("./Middlewares/errorHandler");
 const authRoutes = require("./Routes/auth.routes");
@@ -42,8 +42,8 @@ const apiLimiter = rateLimit({
 app.use("/api/admin", apiLimiter);
 
 // 4. Basic request parsers
-app.use(express.json({limit: "15kb"}));
-app.use(express.urlencoded({extended: true, limit: "15kb"}));
+app.use(express.json({ limit: "15kb" }));
+app.use(express.urlencoded({ extended: true, limit: "15kb" }));
 
 // 5. Cookie Parser
 app.use(cookieParser());
@@ -76,6 +76,11 @@ app.use((req, res) => {
         message: "Resource not found on this server",
     });
 });
+
+// D. User Routes
+const userRoutes =
+    require("./Routes/user.routes");
+app.use("/api/users", userRoutes);
 
 // ── Centralized Express Error Handling Middleware ────────
 app.use(errorHandler);

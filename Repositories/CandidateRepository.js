@@ -1,6 +1,6 @@
-const StudentDetails = require("../models/studentDetails");
-const StudentSignup = require("../models/student.model");
-const CandidateReview = require("../models/CandidateReview");
+const StudentDetails = require("../Models/studentDetails");
+const StudentSignup = require("../Models/student.model");
+const CandidateReview = require("../Models/CandidateReview");
 
 class CandidateRepository {
     async findAndCountAll({page = 1, limit = 10, search = "", status = "", sortBy = "createdAt", sortOrder = "desc"}) {

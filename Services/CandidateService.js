@@ -1,5 +1,5 @@
-const CandidateRepository = require("../repositories/CandidateRepository");
-const SettingsRepository = require("../repositories/SettingsRepository");
+const CandidateRepository = require("../Repositories/CandidateRepository");
+const SettingsRepository = require("../Repositories/SettingsRepository");
 const NotificationService = require("./NotificationService");
 const AuditLogService = require("./AuditLogService");
 

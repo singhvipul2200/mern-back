@@ -1,9 +1,9 @@
 const jwt = require("jsonwebtoken");
-const SubAdmin = require("../models/SubAdmin");
+const SubAdmin = require("../Models/SubAdmin");
 const {HttpStatusCode} = require("axios");
 const JwtService = require("../Services/JwtService");
 
-const Student = require("../models/StudentSignup");
+const Student = require("../Models/StudentSignup");
 const jwtService = null;
 
 async function authenticate(req, res, next) {

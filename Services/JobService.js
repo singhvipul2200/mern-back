@@ -1,6 +1,6 @@
-const JobRepository = require("../repositories/JobRepository");
+const JobRepository = require("../Repositories/JobRepository");
 const AuditLogService = require("./AuditLogService");
-const Job = require("../models/Job");
+const Job = require("../Models/Job");
 
 class JobService {
     async getJobs(params) {

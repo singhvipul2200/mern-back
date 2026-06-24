@@ -1,7 +1,7 @@
-const HrAccount = require("../models/HR.Account");
+const HrAccount = require("../Models/HR.Account");
 const bcrypt = require("bcrypt");
 const jwt = require("jsonwebtoken");
-const HRAccount = require("../models/HR.Account");
+const HRAccount = require("../Models/HR.Account");
 
 const createHRAccount = async (req, res) => {
     try {
