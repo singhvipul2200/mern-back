@@ -316,7 +316,7 @@ const options = {
   apis: [
     "./Routes/*.js",
     "./Routes/admin/*.js",
-    "./Docs/swagger-docs.js",
+    //"./Docs/swagger-docs.js",
   ],
 };
 
