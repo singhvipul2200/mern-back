@@ -4,7 +4,7 @@ const studentDetailsSchema = new mongoose.Schema(
     {
         student: {
             type: mongoose.Schema.Types.ObjectId,
-            ref: "StudentSignup",
+            ref: "User",
             required: true,
             unique: true,
         },
