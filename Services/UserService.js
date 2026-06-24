@@ -1,5 +1,6 @@
 const bcrypt = require("bcrypt");
 const UserRepository = require("../Repositories/UserRepository");
+const StudentService = require("../Services/StudentService");
 
 class UserService {
     async createUser(data) {
@@ -15,6 +16,10 @@ class UserService {
             await bcrypt.hash(data.password, 10);
 
         return UserRepository.create(data);
+    }
+
+    async getDashboardData(admin) {
+        return await StudentService.getAllStudents();
     }
 
     async getUsers() {
