@@ -26,11 +26,26 @@ const payload = JwtService.verifyToken(
 const adminUser =
     await AdminUserRepository.findById(payload.id);
 
-    if (!adminUser) {
+if (!adminUser) {
     throw new AppError(
         "Admin account no longer exists",
         HttpStatusCode.Unauthorized,
         "ADMIN_NOT_FOUND"
+    );
+}
+
+if (
+    ![
+        "SUPER_ADMIN",
+        "SUB_ADMIN",
+        "SUPPORT_EXECUTIVE",
+        "HR_RECRUITER"
+    ].includes(adminUser.role)
+) {
+    throw new AppError(
+        "You are not authorized as an admin",
+        HttpStatusCode.Forbidden,
+        "ADMIN_ACCESS_DENIED"
     );
 }
 
