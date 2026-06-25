@@ -4,9 +4,7 @@ const WebMetrics = require("../Models/WebsiteMetric");
 class UserController {
     async createUser(req, res) {
         try {
-
-            const user =
-                await UserService.createUser(req.body);
+            const user = await UserService.createUser(req.body);
 
             return res.status(201).json({
                 success: true,
@@ -45,6 +43,15 @@ class UserController {
             employerCommunications, successClientSatisfaction, successRate,
         });
 
+        const [latest, history] = await Promise.all([
+            WebMetrics.findOne().sort({createdAt: -1}),
+            WebMetrics.find().sort({createdAt: -1})
+        ]);
+
+        return res.status(200).json({latest, history});
+    }
+
+    async getMetrics(req, res) {
         const [latest, history] = await Promise.all([
             WebMetrics.findOne().sort({createdAt: -1}),
             WebMetrics.find().sort({createdAt: -1})

@@ -6,7 +6,6 @@ const TokenType = require("../Utils/TokenType");
 const UserRepository = require("../Repositories/UserRepository");
 
 async function isAuthenticated(req, res, next) {
-
     const authHeader = req.headers.authorization;
 
     if (!authHeader?.startsWith("Bearer ")) {
@@ -34,7 +33,7 @@ async function isAuthenticated(req, res, next) {
         );
     }
 
-    if (adminUser.locked){
+    if (adminUser.locked) {
         throw new AppError(
             "Your account is locked",
             HttpStatusCode.Locked,
@@ -58,15 +57,8 @@ async function isAuthenticated(req, res, next) {
         );
     }
 
-    req.user = {
-        id: adminUser._id,
-        email: adminUser.email,
-        role: adminUser.role,
-        fullName: adminUser.fullName,
-    };
-
+    req.user = adminUser;
     next();
-
 }
 
 module.exports = {

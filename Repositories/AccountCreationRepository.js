@@ -1,5 +1,7 @@
 const StudentSignup = require("../Models/student.model");
 const StudentDetails = require("../Models/studentDetails");
+const User = require("../Models/User");
+const StudentAccount = require("../Models/StudentAccount");
 
 const deriveAccountCreationStatus = (profile) => {
     if (!profile || !profile.profileCompleted) return "Draft";
@@ -8,35 +10,57 @@ const deriveAccountCreationStatus = (profile) => {
 };
 
 class AccountCreationRepository {
-    async findAndCountAll({page = 1, limit = 10, search = "", status = "", sortBy = "createdAt", sortOrder = "desc"}) {
+    async findAndCountAll({
+                              page = 1,
+                              limit = 10,
+                              search = "",
+                              status = "PENDING_REVIEW",
+                              sortBy = "createdAt",
+                              sortOrder = "desc"
+                          }) {
         const skip = (Number(page) - 1) * Number(limit);
-        const userFilter = {accountType: "Student"};
+        const sort = {[sortBy]: sortOrder === "asc" ? 1 : -1};
 
+        // Build search filter on User (only STUDENTs)
+        const userFilter = {role: "STUDENT"};
         if (search) {
             userFilter.$or = [
-                {fullName: {$regex: search, $options: "i"}},
+                {name: {$regex: search, $options: "i"}},
                 {email: {$regex: search, $options: "i"}},
             ];
         }
 
-        const sort = {};
-        sort[sortBy] = sortOrder === "asc" ? 1 : -1;
+        // Fetch matching students from User
+        const users = await User.find(userFilter).sort(sort).lean();
 
-        const students = await StudentSignup.find(userFilter)
-            .sort(sort)
-            .populate("additionalDetails")
-            .lean();
+        const userIds = users.map((u) => u._id);
 
-        const filtered = students
-            .map((student) => ({
-                ...student,
-                accountCreationStatus: deriveAccountCreationStatus(student.additionalDetails),
-            }))
-            .filter((student) => !status || student.accountCreationStatus === status);
+        // Fetch their StudentAccount records in one query
+        const accounts = await StudentAccount.find({student: {$in: userIds}}).lean();
+
+        // Map userId → account for O(1) lookup
+        const accountMap = new Map(accounts.map((a) => [a.student.toString(), a]));
+
+        // Merge user + account data
+        let merged = users.map((user) => {
+            const account = accountMap.get(user._id.toString()) || null;
+            return {
+                ...user,
+                account,
+                applicationStatus: account?.applicationStatus ?? null,
+                profileCompleted: account?.profileCompleted ?? false,
+                subscription: account?.subscription ?? null,
+            };
+        });
+
+        // Filter by applicationStatus if provided
+        if (status) {
+            merged = merged.filter((s) => s.applicationStatus === status);
+        }
 
         return {
-            accounts: filtered.slice(skip, skip + Number(limit)),
-            total: filtered.length,
+            accounts: merged.slice(skip, skip + Number(limit)),
+            total: merged.length,
         };
     }
 
