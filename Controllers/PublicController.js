@@ -9,6 +9,7 @@ class PublicController {
                 RegistrationSettings.findOne()
             ]);
 
+
             const {_id, __v, ...latest} = metrics?.toObject() ?? {};
 
             return res.status(200).json({
