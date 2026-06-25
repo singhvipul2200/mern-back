@@ -9,6 +9,10 @@ class StudentDetailsRepository {
         return await StudentDetails.findOne({student});
     }
 
+    async findByStudentId(id) {
+        return await StudentDetails.findOne({student: id});
+    }
+
     async create(details) {
         return await StudentDetails.create(details);
     }

@@ -51,49 +51,13 @@ const studentSchema = new mongoose.Schema(
             default: false,
         },
 
-        applicationStatus: {
-            type: String,
-            enum: ["ACTIVE", "PENDING_REVIEW", "PENDING_PAYMENT", "REJECTED"],
-            default: "PENDING_REVIEW",
-        },
 
         details: {
             type: mongoose.Schema.Types.ObjectId,
             ref: "StudentDetails",
         },
 
-        subscription: {
-            type: {
-                status: {
-                    type: String,
-                    enum: ["ACTIVE", "INACTIVE"],
-                    default: "INACTIVE",
-                },
-                startDate: {
-                    type: Date,
-                    required: true,
-                },
-                endDate: {
-                    type: Date,
-                    required: true,
-                },
-                razorpayOrderId: {
-                    type: String,
-                    required: true,
-                },
 
-                razorpayPaymentId: {
-                    type: String,
-                    required: true,
-                },
-
-                lastPaymentAmount: {
-                    type: Number,
-                    required: true,
-                },
-            },
-            default: null,
-        },
     },
     {
         timestamps: true,
