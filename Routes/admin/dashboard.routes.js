@@ -1,10 +1,10 @@
 const express = require("express");
 const router = express.Router();
 const DashboardController = require("../../Controllers/DashboardController");
-const { isAuthenticated } = require("../../Middlewares/adminAuth");
-const { verifyPermission } = require("../../Middlewares/permissions");
+const {isAuthenticated} = require("../../Middlewares/adminAuth");
+const {verifyPermission} = require("../../Middlewares/permissions");
 
-router.get("/", isAuthenticated, verifyPermission("dashboard", "view"), DashboardController.getSummary);
+router.get("/", isAuthenticated, DashboardController.getSummary);
 router.get("/stats", isAuthenticated, verifyPermission("dashboard", "view"), DashboardController.getStats);
 router.get("/revenue", isAuthenticated, verifyPermission("dashboard", "view"), DashboardController.getRevenue);
 router.get("/recent-activity", isAuthenticated, verifyPermission("dashboard", "view"), DashboardController.getRecentActivity);
