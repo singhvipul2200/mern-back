@@ -1,29 +1,24 @@
-const WebsiteMetrics = require("../Models/WebsiteMetric");
+const WebsiteMetric = require("../Models/WebsiteMetric");
 const RegistrationSettings = require("../Models/RegistrationSetting");
 
 class PublicController {
     async getWebsiteMetrics(req, res) {
         try {
-            const metrics = await WebsiteMetrics.find();
-            const settings = await RegistrationSettings.findOne();
+            const [metrics, settings] = await Promise.all([
+                WebsiteMetric.findOne().sort({createdAt: -1}),
+                RegistrationSettings.findOne()
+            ]);
 
-            console.log("Settings saved!", settings);
+            const {_id, __v, ...latest} = metrics?.toObject() ?? {};
 
-            if (!metrics || metrics.length === 0) return res.status(404).send({
-                success: false,
-                message: "No website metrics found."
+            return res.status(200).json({
+                ...latest, registrationFee: settings?.feeAmount
             });
-
-            const {_id, __v, ...response} = metrics.at(-1)?.toObject();
-
-            response.registrationFee = settings?.feeAmount;
-
-            return res.send(response);
         } catch (err) {
-            res.status(500).send({
+            return res.status(500).json({
                 success: false,
                 error: "An unexpected error occurred.",
-            })
+            });
         }
     }
 }
