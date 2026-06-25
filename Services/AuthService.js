@@ -129,7 +129,7 @@ class AuthService {
             throw new AppError("Could not found user with id", HttpStatusCode.NotFound, "USER_NOT_FOUND");
         }
 
-        return {token: JwtService.generateAuthToken(student._id, student.email, "STUDENT")};
+        return {token: JwtService.generateAuthToken(student._id, student.email, student.role)};
     }
 }
 
