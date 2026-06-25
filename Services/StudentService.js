@@ -9,6 +9,7 @@ const {HttpStatusCode} = require("axios");
 const AppError = require("../errors/AppError");
 const StudentResponse = require("../Response/StudentResponse");
 const StudentDetailsResponse = require("../Response/StudentDetailsResponse");
+const StudentAccount = require("../Models/StudentAccount");
 
 /*
 
@@ -252,9 +253,9 @@ class StudentService {
     }
 
     async saveDetails(data, student) {
-        const details = StudentDetailsRepository.findByStudent(student);
+        const savedDetails = await StudentDetailsRepository.findByStudentId(student._id);
 
-        if (!details) {
+        if (savedDetails) {
             throw new AppError(
                 "You have already submitted your details",
                 HttpStatusCode.Conflict,
@@ -317,6 +318,7 @@ class StudentService {
             portfolioWebsite,
         } = career;
 
+        const details = {student: student};
         details.personalDetails = {
             dateOfBirth,
             gender: gender.toUpperCase(),
@@ -374,12 +376,17 @@ class StudentService {
 
         details.student = student;
         await StudentDetailsRepository.create(details);
+        const studentAccount = await StudentAccount.findOne({student});
+        studentAccount.profileCompleted = true;
+        await studentAccount.save();
 
         return {success: true, message: "Details saved successfully"};
     }
 
     async getProfile(student) {
-        return new StudentResponse(student);
+        const account = await StudentAccount.findOne({student});
+
+        return new StudentResponse(student, account);
     }
 
     async getDetails(student) {
