@@ -9,7 +9,7 @@ const {recruiterRegistrationSchema} = require("../Validations/admin.validation")
 const UserController = require("../Controllers/UserController");
 
 router.get("/website-metrics", getWebsiteMetrics);
-router.patch("/website-metrics", UserController.updateMatrics);
+router.patch("/website-metrics", UserController.updateMetrics);
 router.get("/jobs", getAllJobs);
 router.get("/jobs/:id", getJobById);
 // Temporary debug route to inspect incoming requests for recruiter registration

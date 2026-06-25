@@ -16,7 +16,6 @@ const auditRoutes = require("./admin/audit.routes");
 const notificationRoutes = require("./admin/notification.routes");
 const reportRoutes = require("./admin/report.routes");
 
-// Mount Admin sub-routers
 router.use("/auth", authRoutes);
 router.use("/dashboard", dashboardRoutes);
 router.use("/account-creation-status", accountCreationRoutes);

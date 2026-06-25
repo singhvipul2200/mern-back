@@ -9,6 +9,7 @@ const AuthResponse = require('../Response/AuthRes');
 const getLocalDateTime = require('../Utils/localDateTime');
 const TokenType = require('../Utils/TokenType');
 const EmailService = require('../Services/EmailService');
+const StudentAccount = require('../Models/StudentAccount');
 
 class AuthService {
     async signup(name, email, password) {
@@ -107,13 +108,14 @@ class AuthService {
 
         const student = await StudentService.findByEmail(email);
         student.active = true;
+        await StudentAccount.create({student});
 
         return new AuthResponse(await student.save(), JwtService.generateAuthToken(student._id, student.email,
             "STUDENT"), "STUDENT");
     }
 
     async resendOtp(email) {
-
+        console.log("test")
     }
 
     async forgetPassword(email) {

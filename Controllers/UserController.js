@@ -34,39 +34,23 @@ class UserController {
         });
     }
 
-    async updateMatrics(req, res) {
+    async updateMetrics(req, res) {
         const {
-            successPlacements, hiringCompanies, employerCommunications,
-            successClientSatisfaction
+            activeJobs, successPlacements, hiringCompanies, successRate,
+            employerCommunications, successClientSatisfaction
         } = req.body;
 
-        let metrics = await WebMetrics.findOne();
-
-        if (!metrics) {
-            metrics = await WebMetrics.create({
-                latest: {
-                    successPlacements, hiringCompanies, employerCommunications,
-                    successClientSatisfaction
-                },
-                history: [{
-                    successPlacements, hiringCompanies, employerCommunications,
-                    successClientSatisfaction
-                }]
-            });
-            return res.status(200).json("OK");
-        }
-
-        metrics.latest = {
-            successPlacements, hiringCompanies, employerCommunications,
-            successClientSatisfaction
-        }
-
-        metrics.history?.push({
-            successPlacements, hiringCompanies, employerCommunications,
-            successClientSatisfaction
+        await WebMetrics.create({
+            activeJobs, successPlacements, hiringCompanies,
+            employerCommunications, successClientSatisfaction, successRate,
         });
 
-        return res.status(200).json("OK");
+        const [latest, history] = await Promise.all([
+            WebMetrics.findOne().sort({createdAt: -1}),
+            WebMetrics.find().sort({createdAt: -1})
+        ]);
+
+        return res.status(200).json({latest, history});
     }
 }
 
