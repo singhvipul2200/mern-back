@@ -36,13 +36,13 @@ class UserController {
 
     async updateMetrics(req, res) {
         const {
-            activeJobs, successPlacements, hiringCompanies,
+            activeJobs, successPlacements, hiringCompanies, successRate,
             employerCommunications, successClientSatisfaction
         } = req.body;
 
         await WebMetrics.create({
             activeJobs, successPlacements, hiringCompanies,
-            employerCommunications, successClientSatisfaction
+            employerCommunications, successClientSatisfaction, successRate,
         });
 
         const [latest, history] = await Promise.all([
