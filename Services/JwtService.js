@@ -31,7 +31,7 @@ class JwtService {
             return payload;
         } catch (err) {
             if (err instanceof jwt.TokenExpiredError) {
-                throw new AppError("Token expired", HttpStatusCode.Gone, "EXPIRED_TOKEN");
+                throw new AppError("Token expired", HttpStatusCode.Unauthorized, "EXPIRED_TOKEN");
             }
 
             if (err instanceof AppError) {
