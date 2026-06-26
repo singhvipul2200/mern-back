@@ -4,9 +4,8 @@ const paymentSchema = new mongoose.Schema(
     {
         candidate: {
             type: mongoose.Schema.Types.ObjectId,
-            ref: "StudentSignup",
+            ref: "User",
             required: true,
-            index: true,
         },
         amount: {
             type: Number,
