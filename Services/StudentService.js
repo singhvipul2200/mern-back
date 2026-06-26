@@ -395,6 +395,177 @@ class StudentService {
         return new StudentDetailsResponse(student, details);
     }
 
+    async applyJob(jobId, student) {
+        const JobPosting = require("../Models/JobPostingmodel.HR");
+        const JobApplication = require("../Models/JobApplication");
+
+        const job = await JobPosting.findById(jobId);
+        if (!job) {
+            throw new AppError("Job not found", HttpStatusCode.NotFound, "JOB_NOT_FOUND");
+        }
+
+        const existingApp = await JobApplication.findOne({ job: jobId, student: student._id });
+        if (existingApp) {
+            throw new AppError("You have already applied for this job", HttpStatusCode.Conflict, "ALREADY_APPLIED");
+        }
+
+        const studentDetails = await StudentDetailsRepository.findByStudent(student);
+
+        const application = await JobApplication.create({
+            job: jobId,
+            student: student._id,
+            studentDetails: studentDetails ? studentDetails._id : undefined,
+            status: "Pending Review",
+        });
+
+        // Trigger notification
+        try {
+            const NotificationTriggerService = require("./NotificationTriggerService");
+            const candidateData = { fullName: student.name, email: student.email };
+            await NotificationTriggerService.notifyNewJobApplication(job.PostedBy, job, candidateData);
+        } catch (notifErr) {
+            console.error("Error triggering application notification:", notifErr);
+        }
+
+        return {
+            success: true,
+            message: "Job applied successfully",
+            data: application
+        };
+    }
+
+    async getAppliedJobs(student) {
+        const JobApplication = require("../Models/JobApplication");
+        const applications = await JobApplication.find({ student: student._id })
+            .populate("job")
+            .lean();
+        return applications;
+    }
+
+    async changePassword(data, student) {
+        const bcrypt = require("bcrypt");
+        const {currentPassword, newPassword} = data;
+
+        const isMatch = await bcrypt.compare(currentPassword, student.password);
+        if (!isMatch) {
+            throw new AppError("Current password is incorrect", HttpStatusCode.BadRequest, "INCORRECT_PASSWORD");
+        }
+
+        student.password = await bcrypt.hash(newPassword, 12);
+        await student.save();
+
+        return {success: true, message: "Password updated successfully"};
+    }
+
+    async createPaymentOrder(student) {
+        const studentAccount = await StudentAccount.findOne({student: student._id});
+
+        if (studentAccount?.subscription?.status === "ACTIVE" &&
+            studentAccount?.subscription?.endDate > new Date()) {
+            throw new AppError("Subscription is active", HttpStatusCode.BadRequest, "ACTIVE_SUBSCRIPTION");
+        }
+
+        const settings = await RegistrationSettings.findOne();
+        if (!settings) {
+            throw new AppError("Registration settings not found", HttpStatusCode.NotFound, "SETTINGS_NOT_FOUND");
+        }
+
+        const order = await PaymentService.createOrder({
+            amount: settings.feeAmount, currency: "INR"
+        });
+
+        const {id, amount, currency} = order;
+
+        await PaymentRepository.create({
+            candidate: student._id,
+            amount: amount,
+            currency: currency,
+            paymentStatus: "CREATED",
+            orderId: id
+        });
+
+        return {
+            orderId: id,
+            amount: amount,
+            currency: currency,
+            student: {
+                id: student._id,
+                fullName: student.name,
+                email: student.email,
+            }
+        };
+    }
+
+    async verifyPayment(data, student) {
+        const {
+            razorpay_order_id,
+            razorpay_payment_id,
+            razorpay_signature
+        } = data;
+
+        const studentPayment = await PaymentRepository.find({
+            candidate: student._id,
+            orderId: razorpay_order_id
+        });
+
+        if (!studentPayment) {
+            throw new AppError("Payment record not found for this order", HttpStatusCode.NotFound, "PAYMENT_NOT_FOUND");
+        }
+
+        const generatedSignature = crypto.createHmac('sha256', process.env.RAZORPAY_SECRET)
+            .update(`${razorpay_order_id}|${razorpay_payment_id}`)
+            .digest('hex');
+
+        const isAuthentic = generatedSignature === razorpay_signature;
+
+        if (!isAuthentic) {
+            throw new AppError("Payment verification failed. Invalid Signature", HttpStatusCode.BadRequest, "INVALID_SIGNATURE");
+        }
+
+        const studentAccount = await StudentAccount.findOne({student: student._id});
+        if (!studentAccount) {
+            throw new AppError("Student account not found", HttpStatusCode.NotFound, "ACCOUNT_NOT_FOUND");
+        }
+
+        if (studentAccount.subscription?.status === "ACTIVE" &&
+            studentAccount.subscription?.endDate > new Date()) {
+            throw new AppError("Subscription is already active", HttpStatusCode.BadRequest, "ACTIVE_SUBSCRIPTION");
+        }
+
+        studentPayment.completedAt = new Date();
+        studentPayment.paymentStatus = "SUCCESS";
+        await studentPayment.save();
+
+        const settings = await RegistrationSettings.findOne();
+        const durationMonths = settings ? settings.membershipDurationMonths : 12;
+
+        const startDate = new Date();
+        const endDate = new Date(startDate);
+        endDate.setMonth(endDate.getMonth() + durationMonths);
+
+        studentAccount.subscription = {
+            status: "ACTIVE",
+            startDate: startDate,
+            endDate: endDate,
+            razorpayOrderId: razorpay_order_id,
+            razorpayPaymentId: razorpay_payment_id,
+            lastPaymentAmount: studentPayment.amount
+        };
+        studentAccount.applicationStatus = "ACTIVE";
+
+        await studentAccount.save();
+
+        return {
+            success: true,
+            message: "Payment verified successfully",
+            student: {
+                id: student._id,
+                fullName: student.name,
+                email: student.email,
+            }
+        };
+    }
+
     async getAllStudents() {
         const response = await UserRepo.find({role: "STUDENT"});
 

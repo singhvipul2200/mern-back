@@ -15,6 +15,7 @@ router.put("/profile", isAuthenticated, validateRequest(profileUpdateSchema), Se
 router.get("/registration-fee", isAuthenticated, SettingsController.getRegistrationFee);
 router.put("/registration-fee", isAuthenticated, SettingsController.updateRegistrationFee);
 
+// Website Metrics — guarded by websiteUpdates page
 router.get("/website/stats", isAuthenticated, verifyPermission("websiteUpdates", "view"), SettingsController.getWebsiteMetrics);
 router.put("/website/stats", isAuthenticated, verifyPermission("websiteUpdates", "edit"), validateRequest(websiteMetricsSchema), SettingsController.updateWebsiteMetrics);
 

@@ -115,7 +115,7 @@ class AuthService {
     }
 
     async resendOtp(email) {
-
+        console.log("test")
     }
 
     async forgetPassword(email) {

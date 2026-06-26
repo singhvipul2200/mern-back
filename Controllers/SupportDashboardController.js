@@ -112,6 +112,14 @@ class SupportDashboardController {
                 comments: comments || "Profile approved",
             });
 
+            // Sync with StudentAccount applicationStatus
+            const StudentAccount = require("../Models/StudentAccount");
+            const studentAccount = await StudentAccount.findOne({ student: id });
+            if (studentAccount) {
+                studentAccount.applicationStatus = "PENDING_PAYMENT";
+                await studentAccount.save();
+            }
+
             return res.status(200).json({
                 success: true,
                 message: "Student approved successfully",
@@ -152,6 +160,14 @@ class SupportDashboardController {
                 status: "REJECTED",
                 comments,
             });
+
+            // Sync with StudentAccount applicationStatus
+            const StudentAccount = require("../Models/StudentAccount");
+            const studentAccount = await StudentAccount.findOne({ student: id });
+            if (studentAccount) {
+                studentAccount.applicationStatus = "REJECTED";
+                await studentAccount.save();
+            }
 
             return res.status(200).json({
                 success: true,

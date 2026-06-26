@@ -1,14 +1,13 @@
 const express = require("express");
 const router = express.Router();
 const NotificationController = require("../../Controllers/NotificationController");
-const {isAuthenticated} = require("../../Middlewares/adminAuth");
+const { isAuthenticated } = require("../../Middlewares/adminAuth");
+const { verifyPermission } = require("../../Middlewares/permissions");
 
-router.use(isAuthenticated);
-
-router.get("/", NotificationController.getNotifications);
-router.put("/read-all", NotificationController.markAllAsRead);
-router.get("/:id", NotificationController.getNotificationById);
-router.put("/:id/read", NotificationController.markAsRead);
-router.delete("/:id", NotificationController.deleteNotification);
+router.get("/",          isAuthenticated, verifyPermission("dashboard", "view"), NotificationController.getNotifications);
+router.get("/:id",       isAuthenticated, verifyPermission("dashboard", "view"), NotificationController.getNotificationById);
+router.put("/read-all",  isAuthenticated, verifyPermission("dashboard", "view"), NotificationController.markAllAsRead);
+router.put("/:id/read",  isAuthenticated, verifyPermission("dashboard", "view"), NotificationController.markAsRead);
+router.delete("/:id",    isAuthenticated, verifyPermission("dashboard", "view"), NotificationController.deleteNotification);
 
 module.exports = router;

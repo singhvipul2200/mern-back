@@ -9,13 +9,15 @@ router.post("/details", StudentController.saveDetails);
 router.get("/profile", StudentController.getProfile);
 router.get("/profile/details", StudentController.getDetails);
 
-// // ── Student Profile & Dashboard (protected) ───────────────
-// router.get("/student/profile", authenticate, getProfile);
-// router.get("/student/application-status", authenticate, getApplicationStatus);
-// router.get("/student/applied-jobs", authenticate, getAppliedJobs);
-// router.put("/student/change-password", authenticate, changePassword);
-//
-// router.post("/student/payment/create-order", authenticate, createPaymentOrder);
-// router.post("/student/payment/verify", authenticate, verifyPayment);
+// Job applications
+router.post("/apply-job/:jobId", StudentController.applyJob);
+router.get("/applied-jobs", StudentController.getAppliedJobs);
+
+// Security
+router.put("/change-password", StudentController.changePassword);
+
+// Payments
+router.post("/payment/create-order", StudentController.createPaymentOrder);
+router.post("/payment/verify", StudentController.verifyPayment);
 
 module.exports = router;

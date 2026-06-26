@@ -1,48 +1,45 @@
-const SubAdminDetail = require("../Models/SubAdmin");
 const AdminUser = require("../Models/AdminUser");
+const SubAdminDetail = require("../Models/SubAdmin");
 
 class SubAdminRepository {
-    async findAll(filter = {}, populate = true) {
-        let query = SubAdminDetail.find(filter);
-        if (populate) {
-            query = query.populate("adminUser").populate("createdBy", "fullName email");
-        }
-        return await query;
+
+    async findAll() {
+        return await SubAdminDetail.find()
+            .populate("adminUser")
+            .populate("createdBy", "fullName email");
     }
 
-    async findById(id, populate = true) {
-        let query = SubAdminDetail.findById(id);
-        if (populate) {
-            query = query.populate("adminUser").populate("createdBy", "fullName email");
-        }
-        return await query;
+    async findById(id) {
+        return await SubAdminDetail.findById(id)
+            .populate("adminUser")
+            .populate("createdBy", "fullName email");
     }
 
-    async findByAdminUserId(adminUserId, populate = true) {
-        let query = SubAdminDetail.findOne({adminUser: adminUserId});
-        if (populate) {
-            query = query.populate("adminUser").populate("createdBy", "fullName email");
-        }
-        return await query;
+    async findByAdminUserId(adminUserId) {
+        return await SubAdminDetail.findOne({ adminUser: adminUserId })
+            .populate("adminUser")
+            .populate("createdBy", "fullName email");
     }
 
-    async create(subAdminData) {
-        return await SubAdminDetail.create(subAdminData);
+    async create(data) {
+        return await SubAdminDetail.create(data);
     }
 
-    async update(id, updateData) {
-        return await SubAdminDetail.findByIdAndUpdate(id, updateData, {new: true})
+    async update(id, data) {
+        return await SubAdminDetail.findByIdAndUpdate(id, data, { new: true })
             .populate("adminUser")
             .populate("createdBy", "fullName email");
     }
 
     async delete(id) {
         const detail = await SubAdminDetail.findById(id);
-        if (detail) {
-            await AdminUser.findByIdAndDelete(detail.adminUser);
-            return await SubAdminDetail.findByIdAndDelete(id);
-        }
-        return null;
+
+        if (!detail) return null;
+
+        // Cascade delete the linked AdminUser credentials
+        await AdminUser.findByIdAndDelete(detail.adminUser);
+
+        return await SubAdminDetail.findByIdAndDelete(id);
     }
 }
 

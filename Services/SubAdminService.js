@@ -1,40 +1,74 @@
+const { HttpStatusCode } = require("axios");
+
+const AppError = require("../errors/AppError");
 const SubAdminRepository = require("../Repositories/SubAdminRepository");
 const AdminUserRepository = require("../Repositories/AdminUserRepository");
 const AuditLogService = require("./AuditLogService");
 
+const TOTAL_PAGES = 9;
+
+const computeAccessType = (accessControl = []) => {
+    const granted = accessControl.filter(p => p.access).length;
+    if (granted === TOTAL_PAGES) return "Full Access";
+    return `Limited Access (${granted} Pages)`;
+};
+
 class SubAdminService {
+
+    // ── Private helper ────────────────────────────────────────
+    async _findWithAccessType(id) {
+        const subAdmin = await SubAdminRepository.findById(id);
+        if (!subAdmin) return null;
+        return { ...subAdmin.toObject(), accessType: computeAccessType(subAdmin.accessControl) };
+    }
+
+    async getStats() {
+        const subAdmins = await SubAdminRepository.findAll();
+        const total = subAdmins.length;
+        const inactive = subAdmins.filter(s => s.adminUser?.status === "Inactive").length;
+        return { total, inactive };
+    }
+
     async getSubAdmins() {
-        return await SubAdminRepository.findAll();
+        const subAdmins = await SubAdminRepository.findAll();
+        return subAdmins.map(s => ({
+            ...s.toObject(),
+            accessType: computeAccessType(s.accessControl),
+        }));
     }
 
     async getSubAdminById(id) {
         const subAdmin = await SubAdminRepository.findById(id);
+
         if (!subAdmin) {
-            throw new Error("Sub-admin account not found");
+            throw new AppError("Sub-admin not found", HttpStatusCode.NotFound, "NOT_FOUND");
         }
-        return subAdmin;
+
+        return {
+            ...subAdmin.toObject(),
+            accessType: computeAccessType(subAdmin.accessControl),
+        };
     }
 
     async createSubAdmin(subAdminData, creatorUser, ipAddress = "") {
-        const {fullName, email, password, mobileNumber, expiryDate, accessControl} = subAdminData;
+        const { fullName, email, password, mobileNumber, expiryDate, accessControl, status } = subAdminData;
 
-        // Check if user already exists
         const existing = await AdminUserRepository.findByEmail(email);
         if (existing) {
-            throw new Error("Email ID is already registered");
+            throw new AppError("Email is already registered", HttpStatusCode.Conflict, "EMAIL_CONFLICT");
         }
 
-        // 1. Create AdminUser record
+        // Step 1 — Create login credentials in AdminUser
         const adminUser = await AdminUserRepository.create({
             fullName,
             email,
-            password, // will be hashed by mongoose schema pre-save hook
+            password, // bcrypt hashed by AdminUser pre-save hook
             mobileNumber,
             role: "SUB_ADMIN",
-            status: "Active",
+            status: status || "Active",
         });
 
-        // 2. Create SubAdminDetail record
+        // Step 2 — Create SubAdminDetail with permissions
         const subAdminDetail = await SubAdminRepository.create({
             adminUser: adminUser._id,
             accessControl: accessControl || [],
@@ -42,127 +76,132 @@ class SubAdminService {
             createdBy: creatorUser.id,
         });
 
-        // Log Audit
         await AuditLogService.log({
             actorId: creatorUser.id,
             actorEmail: creatorUser.email,
             action: "SUB_ADMIN_CREATION",
             module: "SubAdminManagement",
             targetId: subAdminDetail._id,
-            details: {email, fullName},
+            details: { email, fullName },
             ipAddress,
         });
 
-        return await SubAdminRepository.findById(subAdminDetail._id);
+        return await this._findWithAccessType(subAdminDetail._id);
     }
 
     async updateSubAdmin(id, updateData, creatorUser, ipAddress = "") {
         const subAdmin = await SubAdminRepository.findById(id);
+
         if (!subAdmin) {
-            throw new Error("Sub-admin account not found");
+            throw new AppError("Sub-admin not found", HttpStatusCode.NotFound, "NOT_FOUND");
         }
 
-        const {fullName, mobileNumber, expiryDate} = updateData;
+        const { fullName, mobileNumber, expiryDate, status, accessControl } = updateData;
 
-        // 1. Update basic AdminUser details
+        // Update AdminUser fields if provided
         const userUpdate = {};
-        if (fullName) userUpdate.fullName = fullName;
-        if (mobileNumber) userUpdate.mobileNumber = mobileNumber;
+        if (fullName)      userUpdate.fullName = fullName;
+        if (mobileNumber)  userUpdate.mobileNumber = mobileNumber;
+        if (status)        userUpdate.status = status;
 
         if (Object.keys(userUpdate).length > 0) {
             await AdminUserRepository.update(subAdmin.adminUser._id, userUpdate);
         }
 
-        // 2. Update SubAdminDetail (expiryDate)
+        // Update SubAdminDetail fields if provided
         const detailUpdate = {};
-        if (expiryDate) detailUpdate.expiryDate = new Date(expiryDate);
+        if (expiryDate)    detailUpdate.expiryDate = new Date(expiryDate);
+        if (accessControl) detailUpdate.accessControl = accessControl;
 
-        let updated = subAdmin;
         if (Object.keys(detailUpdate).length > 0) {
-            updated = await SubAdminRepository.update(id, detailUpdate);
+            await SubAdminRepository.update(id, detailUpdate);
         }
 
-        // Log Audit
         await AuditLogService.log({
             actorId: creatorUser.id,
             actorEmail: creatorUser.email,
             action: "SUB_ADMIN_UPDATE",
             module: "SubAdminManagement",
             targetId: id,
-            details: {email: subAdmin.adminUser.email, userUpdate, expiryDate},
+            details: { email: subAdmin.adminUser.email, userUpdate, expiryDate },
             ipAddress,
         });
 
-        return await SubAdminRepository.findById(id);
+        return await this._findWithAccessType(id);
     }
 
     async deleteSubAdmin(id, creatorUser, ipAddress = "") {
         const subAdmin = await SubAdminRepository.findById(id);
+
         if (!subAdmin) {
-            throw new Error("Sub-admin account not found");
+            throw new AppError("Sub-admin not found", HttpStatusCode.NotFound, "NOT_FOUND");
         }
 
         const email = subAdmin.adminUser.email;
+
         await SubAdminRepository.delete(id);
 
-        // Log Audit
         await AuditLogService.log({
             actorId: creatorUser.id,
             actorEmail: creatorUser.email,
             action: "SUB_ADMIN_DELETION",
             module: "SubAdminManagement",
             targetId: id,
-            details: {email},
+            details: { email },
             ipAddress,
         });
     }
 
-    async toggleStatus(id, {status}, creatorUser, ipAddress = "") {
+    async toggleStatus(id, { status }, creatorUser, ipAddress = "") {
         if (!["Active", "Inactive"].includes(status)) {
-            throw new Error("Invalid status. Must be Active or Inactive.");
+            throw new AppError(
+                "Invalid status. Must be Active or Inactive",
+                HttpStatusCode.BadRequest,
+                "INVALID_STATUS"
+            );
         }
 
         const subAdmin = await SubAdminRepository.findById(id);
+
         if (!subAdmin) {
-            throw new Error("Sub-admin account not found");
+            throw new AppError("Sub-admin not found", HttpStatusCode.NotFound, "NOT_FOUND");
         }
 
-        await AdminUserRepository.update(subAdmin.adminUser._id, {status});
+        await AdminUserRepository.update(subAdmin.adminUser._id, { status });
 
-        // Log Audit
         await AuditLogService.log({
             actorId: creatorUser.id,
             actorEmail: creatorUser.email,
             action: "SUB_ADMIN_STATUS_UPDATE",
             module: "SubAdminManagement",
             targetId: id,
-            details: {email: subAdmin.adminUser.email, status},
+            details: { email: subAdmin.adminUser.email, status },
             ipAddress,
         });
 
-        return await SubAdminRepository.findById(id);
+        return await this._findWithAccessType(id);
     }
 
-    async updateAccessControl(id, {accessControl}, creatorUser, ipAddress = "") {
+    async updateAccessControl(id, { accessControl }, creatorUser, ipAddress = "") {
         const subAdmin = await SubAdminRepository.findById(id);
+
         if (!subAdmin) {
-            throw new Error("Sub-admin account not found");
+            throw new AppError("Sub-admin not found", HttpStatusCode.NotFound, "NOT_FOUND");
         }
 
-        const updated = await SubAdminRepository.update(id, {accessControl});
+        await SubAdminRepository.update(id, { accessControl });
 
-        // Log Audit
         await AuditLogService.log({
             actorId: creatorUser.id,
             actorEmail: creatorUser.email,
             action: "SUB_ADMIN_PERMISSION_CHANGE",
             module: "SubAdminManagement",
             targetId: id,
-            details: {email: subAdmin.adminUser.email, accessControl},
+            details: { email: subAdmin.adminUser.email, accessControl },
             ipAddress,
         });
 
-        return updated;
+        return await this._findWithAccessType(id);
     }
 }
 
