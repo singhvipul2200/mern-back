@@ -26,25 +26,32 @@ const verifyPermission = (page, accessType = "view") => {
                     });
                 }
                 const perm = subAdmin.accessControl.find((p) => p.page === page);
+
+                // 1. Page must have access: true
                 if (!perm || !perm.access) {
                     return res.status(403).json({
                         success: false,
                         message: `Access denied: You do not have permissions to access the '${page}' module`
                     });
                 }
+
+                // 2. Edit routes require editAccess: true
                 if (accessType === "edit" && !perm.editAccess) {
                     return res.status(403).json({
                         success: false,
                         message: `Access denied: You do not have write/edit access for the '${page}' module`
                     });
                 }
+
+                // 3. View routes require viewOnly: true OR editAccess: true
                 if (accessType === "view" && !perm.viewOnly && !perm.editAccess) {
                     return res.status(403).json({
                         success: false,
                         message: `Access denied: You do not have view/read access for the '${page}' module`
                     });
                 }
-                next();
+
+                return next();
             } catch (error) {
                 return res.status(500).json({success: false, message: "Permission validation error: " + error.message});
             }
