@@ -16,6 +16,9 @@ async function saveDummyData() {
 
     await saveAdmin();
     console.log("Dummy Admin Saved!");
+
+    await saveSuperAdmin();
+    console.log("SuperAdmin Saved!");
 }
 
 async function saveDummyMetrics() {
@@ -119,23 +122,43 @@ async function saveDummyJobs() {
 }
 
 async function saveAdmin() {
-    console.log("email: ", "admin@test.com");
-    console.log("password: ", "admin@123");
-    if (await UseRepo.existsByEmail("admin@test.com")) {
-        console.log("Admin user already exists.");
+    try {
+        if (await UseRepo.existsByEmail("admin@test.com")) {
+            console.log("Legacy admin user already exists.");
+            return;
+        }
+
+        await UseRepo.create({
+            name: "Admin User",
+            email: "admin@test.com",
+            password: await bcrypt.hash("admin@123", 12),
+            active: true,
+            locked: false,
+            role: "SUPER_ADMIN",
+        });
+    } catch (err) {
+        console.warn("saveAdmin skipped:", err.message);
+    }
+}
+
+async function saveSuperAdmin() {
+    const existing = await AdminUser.findOne({ email: "superadmin@hireedge.com" });
+    if (existing) {
+        console.log("SuperAdmin already exists → superadmin@hireedge.com / Admin@123");
         return;
     }
 
-    const user = {
-        name: "Admin User",
-        email: "admin@test.com",
-        password: await bcrypt.hash("admin@123", 12),
-        active: true,
-        locked: false,
+    // Password is auto-hashed by AdminUser pre-save hook
+    await AdminUser.create({
+        fullName: "Super Admin",
+        email: "superadmin@hireedge.com",
+        password: "Admin@123",
+        mobileNumber: "9000000000",
         role: "SUPER_ADMIN",
-    }
+        status: "Active",
+    });
 
-    await UseRepo.create(user);
+    console.log("SuperAdmin created → superadmin@hireedge.com / Admin@123");
 }
 
 module.exports = saveDummyData;

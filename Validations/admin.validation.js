@@ -168,15 +168,28 @@ const createSubAdminSchema = Joi.object({
       "any.required": "Expiry date is required",
     }),
 
+  confirmPassword: Joi.string()
+    .valid(Joi.ref("password"))
+    .required()
+    .messages({
+      "any.only": "Passwords do not match",
+      "any.required": "Confirm password is required",
+    }),
+
+  status: Joi.string()
+    .valid("Active", "Inactive")
+    .default("Active")
+    .messages({
+      "any.only": "Status must be Active or Inactive",
+    }),
+
   accessControl: Joi.array()
     .items(accessControlMatrixItem)
     .min(1)
     .required()
     .messages({
-      "array.min":
-        "At least one access permission must be assigned",
-      "any.required":
-        "Access control configuration is required",
+      "array.min": "At least one access permission must be assigned",
+      "any.required": "Access control configuration is required",
     }),
 }).options({
   abortEarly: false,
@@ -238,6 +251,21 @@ const updateSubAdminSchema = Joi.object({
     .optional()
     .messages({
       "date.greater": "Expiry date must be a future date",
+    }),
+
+  status: Joi.string()
+    .valid("Active", "Inactive")
+    .optional()
+    .messages({
+      "any.only": "Status must be Active or Inactive",
+    }),
+
+  accessControl: Joi.array()
+    .items(accessControlMatrixItem)
+    .min(1)
+    .optional()
+    .messages({
+      "array.min": "At least one access permission must be assigned",
     }),
 })
   .min(1)
