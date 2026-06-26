@@ -32,7 +32,7 @@ class CandidateService {
 
         // Get registration settings to determine validity duration
         const settings = await SettingsRepository.getRegistrationSetting();
-        const durationMonths = settings ? settings.membershipDurationMonths : 12;
+        const durationMonths = settings ? settings.membershipDurationDays : 12;
 
         const registrationDate = new Date();
         const membershipValidUntil = new Date();

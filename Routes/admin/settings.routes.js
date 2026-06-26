@@ -12,8 +12,8 @@ const {
 
 router.get("/profile", isAuthenticated, SettingsController.getProfile);
 router.put("/profile", isAuthenticated, validateRequest(profileUpdateSchema), SettingsController.updateProfile);
-router.get("/registration-fee", isAuthenticated, verifyPermission("registrationFeeStatus", "view"), SettingsController.getRegistrationFee);
-router.put("/registration-fee", isAuthenticated, verifyPermission("registrationFeeStatus", "edit"), validateRequest(registrationFeeSchema), SettingsController.updateRegistrationFee);
+router.get("/registration-fee", isAuthenticated, SettingsController.getRegistrationFee);
+router.put("/registration-fee", isAuthenticated, SettingsController.updateRegistrationFee);
 
 router.get("/website/stats", isAuthenticated, verifyPermission("websiteUpdates", "view"), SettingsController.getWebsiteMetrics);
 router.put("/website/stats", isAuthenticated, verifyPermission("websiteUpdates", "edit"), validateRequest(websiteMetricsSchema), SettingsController.updateWebsiteMetrics);
