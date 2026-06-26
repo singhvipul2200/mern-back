@@ -7,7 +7,7 @@ class SettingsRepository {
         if (!setting) {
             setting = await RegistrationSetting.create({
                 feeAmount: 999,
-                membershipDurationMonths: 12,
+                membershipDurationDays: 12,
                 isEnabled: true,
             });
         }

@@ -278,7 +278,7 @@ exports.verifyPayment = async (req, res) => {
 
     endDate.setMonth(
         endDate.getMonth() +
-        settings.membershipDurationMonths
+        settings.membershipDurationDays
     );
 
     student.subscription = {

@@ -94,13 +94,14 @@ class SettingsController {
 
     async updateRegistrationFee(req, res, next) {
         try {
-            const {feeAmount, membershipDurationMonths, isEnabled} = req.body;
+            const {feeAmount, membershipDurationMonths: membershipDurationDays, isEnabled, message} = req.body;
             const ipAddress = req.ip || req.headers["x-forwarded-for"] || "";
 
             const updated = await SettingsRepository.updateRegistrationSetting({
                 feeAmount,
-                membershipDurationMonths,
+                membershipDurationDays,
                 isEnabled,
+                message
             });
 
             // Log Audit
@@ -110,15 +111,11 @@ class SettingsController {
                 action: "UPDATE_REGISTRATION_SETTINGS",
                 module: "SettingsManagement",
                 targetId: updated._id,
-                details: {feeAmount, membershipDurationMonths, isEnabled},
+                details: {feeAmount, membershipDurationDays, isEnabled},
                 ipAddress,
             });
 
-            return res.status(200).json({
-                success: true,
-                message: "Registration fee settings updated successfully",
-                data: updated,
-            });
+            return res.status(200).json({updated});
         } catch (error) {
             return res.status(400).json({
                 success: false,

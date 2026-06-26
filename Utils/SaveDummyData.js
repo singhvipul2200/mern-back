@@ -43,7 +43,7 @@ async function saveDummySettings() {
 
     return await RegistrationSettings.create({
         feeAmount: 50000,
-        membershipDurationMonths: 12,
+        membershipDurationDays: 12,
     });
 }
 
