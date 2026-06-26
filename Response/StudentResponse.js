@@ -6,14 +6,15 @@ class StudentResponse {
         this.email = student.email;
 
         this.active = student.active;
+        this.role = student.role;
         this.profileCompleted = account?.profileCompleted;
         this.applicationStatus = account?.applicationStatus;
-        this.subscription = account.subscription
+        this.subscription = account?.subscription
             ? {
-                status: student.subscription.status,
-                startDate: student.subscription.startDate,
-                endDate: student.subscription.endDate,
-                lastPaymentAmount: student.subscription.lastPaymentAmount,
+                status: account.subscription.status,
+                startDate: account.subscription.startDate,
+                endDate: account.subscription.endDate,
+                lastPaymentAmount: account.subscription.lastPaymentAmount,
             } : null;
 
         this.createdAt = student.createdAt;
