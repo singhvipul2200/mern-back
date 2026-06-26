@@ -127,11 +127,17 @@ class AuthService {
 
         const student = await StudentService.findById(payload.id);
 
+        console.log("Student: ", student);
+
         if (!student) {
             throw new AppError("Could not found user with id", HttpStatusCode.NotFound, "USER_NOT_FOUND");
         }
 
-        return {token: JwtService.generateAuthToken(student._id, student.email, student.role)};
+        const refreshToken = JwtService.generateAuthToken(student._id, student.email, student.role);
+
+        console.log(refreshToken);
+
+        return {token: refreshToken};
     }
 }
 
