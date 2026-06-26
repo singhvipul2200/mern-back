@@ -55,6 +55,14 @@ class CandidateService {
 
         const studentUser = updatedProfile.student;
 
+        // Sync with StudentAccount applicationStatus
+        const StudentAccount = require("../Models/StudentAccount");
+        const studentAccount = await StudentAccount.findOne({ student: studentUser._id });
+        if (studentAccount) {
+            studentAccount.applicationStatus = "PENDING_PAYMENT";
+            await studentAccount.save();
+        }
+
         // Log the review event
         await CandidateRepository.createReviewLog({
             candidate: studentUser._id,
@@ -101,6 +109,14 @@ class CandidateService {
         const updatedProfile = await CandidateRepository.updateStatus(id, "Rejected", comments);
         const studentUser = updatedProfile.student;
 
+        // Sync with StudentAccount applicationStatus
+        const StudentAccount = require("../Models/StudentAccount");
+        const studentAccount = await StudentAccount.findOne({ student: studentUser._id });
+        if (studentAccount) {
+            studentAccount.applicationStatus = "REJECTED";
+            await studentAccount.save();
+        }
+
         // Log the review event
         await CandidateRepository.createReviewLog({
             candidate: studentUser._id,
@@ -145,6 +161,14 @@ class CandidateService {
             accountStatus: "Disabled",
         });
         const studentUser = updatedProfile.student;
+
+        // Sync with StudentAccount applicationStatus
+        const StudentAccount = require("../Models/StudentAccount");
+        const studentAccount = await StudentAccount.findOne({ student: studentUser._id });
+        if (studentAccount) {
+            studentAccount.applicationStatus = "REJECTED";
+            await studentAccount.save();
+        }
 
         await CandidateRepository.createReviewLog({
             candidate: studentUser._id,
