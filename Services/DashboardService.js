@@ -4,24 +4,54 @@ const CompanyEnquiry = require("../Models/CompanyEnquiry");
 const Payment = require("../Models/Payment");
 const AuditLogRepository = require("../Repositories/AuditLogRepository");
 const NotificationRepository = require("../Repositories/NotificationRepository");
+const User = require("../Models/User");
+const StudentAccount = require("../Models/StudentAccount");
 
 class AdminDashboardService {
+    // async getDashboardSummary() {
+    //     const [stats, revenue, monthlyStats] = await Promise.all([
+    //         this.getStats(),
+    //         this.getRevenue(),
+    //         this.getMonthlyAnalytics(),
+    //     ]);
+    //
+    //     return {
+    //         stats,
+    //         revenue,
+    //         monthlyStats,
+    //     };
+    // }
+
     async getDashboardSummary() {
-        const [stats, revenue, monthlyStats] = await Promise.all([
-            this.getStats(),
-            this.getRevenue(),
-            this.getMonthlyAnalytics(),
+        const currentDate = new Date();
+        const startOfMonth = new Date(currentDate.getFullYear(), currentDate.getMonth(), 1);
+        const startOfLastMonth = new Date(currentDate.getFullYear(), currentDate.getMonth() - 1, 1);
+        const endOfLastMonth = new Date(currentDate.getFullYear(), currentDate.getMonth(), 0);
+
+        // ── Stat card counts ──────────────────────────────────────────
+        const [
+            totalAccounts,
+            lastMonthAccounts,
+            totalActive,
+            lastMonthActive,
+            totalRejected,
+            lastMonthRejected,
+        ] = await Promise.all([
+            User.countDocuments({role: "STUDENT"}),
+            User.countDocuments({role: "STUDENT", createdAt: {$lt: startOfMonth}}),
+            StudentAccount.countDocuments({applicationStatus: "ACTIVE"}),
+            StudentAccount.countDocuments({
+                applicationStatus: "ACTIVE",
+                updatedAt: {$gte: startOfLastMonth, $lte: endOfLastMonth}
+            }),
+            StudentAccount.countDocuments({applicationStatus: "REJECTED"}),
+            StudentAccount.countDocuments({
+                applicationStatus: "REJECTED",
+                updatedAt: {$gte: startOfLastMonth, $lte: endOfLastMonth}
+            }),
         ]);
 
-        return {
-            stats,
-            revenue,
-            monthlyStats,
-        };
-    }
-
-    async getStats() {
-        const candidateStats = await StudentDetails.aggregate([
+        const accountStats = await StudentAccount.aggregate([
             {
                 $group: {
                     _id: "$applicationStatus",
@@ -30,22 +60,172 @@ class AdminDashboardService {
             },
         ]);
 
-        let totalCandidates = 0;
+        const statusMap = {};
+        accountStats.forEach(s => {
+            statusMap[s._id] = s.count;
+        });
+
+        const totalIncompleteProfile = await StudentAccount.countDocuments({profileCompleted: false});
+        const totalPendingReview = statusMap["PENDING_REVIEW"] || 0;
+        const totalPendingPayment = statusMap["PENDING_PAYMENT"] || 0;
+        const totalExpired = await StudentAccount.countDocuments({
+            "subscription.status": "INACTIVE",
+            "subscription.endDate": {$lt: currentDate},
+            applicationStatus: "ACTIVE",
+        });
+
+        // ── Revenue ───────────────────────────────────────────────────
+        const revenueAgg = await StudentAccount.aggregate([
+            {$match: {"subscription.lastPaymentAmount": {$exists: true}}},
+            {
+                $group: {
+                    _id: null,
+                    total: {$sum: "$subscription.lastPaymentAmount"},
+                },
+            },
+        ]);
+        const totalRevenue = revenueAgg[0]?.total || 0;
+
+        // ── Monthly trends (12 months) ────────────────────────────────
+        const year = currentDate.getFullYear();
+
+        const monthlyAccounts = await User.aggregate([
+            {$match: {role: "STUDENT", createdAt: {$gte: new Date(`${year}-01-01`)}}},
+            {$group: {_id: {$month: "$createdAt"}, count: {$sum: 1}}},
+        ]);
+
+        const monthlyCompletions = await StudentAccount.aggregate([
+            {$match: {profileCompleted: true, updatedAt: {$gte: new Date(`${year}-01-01`)}}},
+            {$group: {_id: {$month: "$updatedAt"}, count: {$sum: 1}}},
+        ]);
+
+        const monthlyRevenue = await StudentAccount.aggregate([
+            {
+                $match: {
+                    "subscription.lastPaymentAmount": {$exists: true},
+                    "subscription.startDate": {$gte: new Date(`${year}-01-01`)},
+                },
+            },
+            {
+                $group: {
+                    _id: {$month: "$subscription.startDate"},
+                    total: {$sum: "$subscription.lastPaymentAmount"},
+                },
+            },
+        ]);
+
+        // Fill all 12 months (missing months = 0)
+        const fillMonths = (agg, valueKey = "count") => {
+            const map = {};
+            agg.forEach(d => {
+                map[d._id] = d[valueKey];
+            });
+            return Array.from({length: 12}, (_, i) => map[i + 1] || 0);
+        };
+
+        // ── Donut: registered vs payment done ────────────────────────
+        const registeredAccount = totalAccounts;
+        const paymentDone = statusMap["ACTIVE"] || 0;
+
+        return {
+            stats: {
+                totalAccounts,
+                totalIncompleteProfile,
+                totalPendingReview,
+                totalPendingPayment,
+                totalRejected,
+                totalActive,
+                totalExpired,
+                totalRevenue,
+            },
+            trends: {
+                accountCreation: fillMonths(monthlyAccounts),
+                registrationCompletion: fillMonths(monthlyCompletions),
+                monthlyRevenue: fillMonths(monthlyRevenue, "total"),
+            },
+            applicationReviewStatus: {
+                total: registeredAccount,
+                registeredAccount,
+                paymentDone,
+            },
+        };
+    }
+
+    async getMonthlyAnalytics() {
+        // Monthly new students (User where role is STUDENT)
+        const monthlyCandidates = await User.aggregate([
+            {$match: {role: "STUDENT"}},
+            {
+                $group: {
+                    _id: {
+                        year: {$year: "$createdAt"},
+                        month: {$month: "$createdAt"},
+                    },
+                    count: {$sum: 1},
+                },
+            },
+            {$sort: {"_id.year": -1, "_id.month": -1}},
+            {$limit: 6},
+        ]);
+
+        const monthlyJobs = await Job.aggregate([
+            {$match: {isDeleted: {$ne: true}}},
+            {
+                $group: {
+                    _id: {
+                        year: {$year: "$createdAt"},
+                        month: {$month: "$createdAt"},
+                    },
+                    count: {$sum: 1},
+                },
+            },
+            {$sort: {"_id.year": -1, "_id.month": -1}},
+            {$limit: 6},
+        ]);
+
+        const candidateHistory = monthlyCandidates.map((c) => ({
+            year: c._id.year,
+            month: c._id.month,
+            count: c.count,
+        }));
+
+        const jobHistory = monthlyJobs.map((j) => ({
+            year: j._id.year,
+            month: j._id.month,
+            count: j.count,
+        }));
+
+        return {candidateHistory, jobHistory};
+    }
+
+    async getStats() {
+        // Total students from User collection
+        const totalCandidates = await User.countDocuments({role: "STUDENT"});
+
+        // Application status breakdown from StudentAccount
+        const accountStats = await StudentAccount.aggregate([
+            {
+                $group: {
+                    _id: "$applicationStatus",
+                    count: {$sum: 1},
+                },
+            },
+        ]);
+
         let approvedCandidates = 0;
         let rejectedCandidates = 0;
         let pendingReviews = 0;
 
-        candidateStats.forEach((stat) => {
-            totalCandidates += stat.count;
-            if (stat._id === "Approved") approvedCandidates = stat.count;
-            else if (stat._id === "Rejected") rejectedCandidates = stat.count;
-            else if (stat._id === "Pending" || stat._id === "Under Review") pendingReviews += stat.count;
+        accountStats.forEach((stat) => {
+            if (stat._id === "ACTIVE") approvedCandidates = stat.count;
+            else if (stat._id === "REJECTED") rejectedCandidates = stat.count;
+            else if (
+                stat._id === "PENDING_REVIEW" ||
+                stat._id === "PENDING_PAYMENT"
+            ) pendingReviews += stat.count;
         });
 
-        // 2. Count jobs
         const totalJobs = await Job.countDocuments({isDeleted: {$ne: true}});
-
-        // 3. Count enquiries
         const totalEnquiries = await CompanyEnquiry.countDocuments();
 
         return {
@@ -108,59 +288,6 @@ class AdminDashboardService {
         return {
             totalRevenue,
             revenueHistory,
-        };
-    }
-
-    async getMonthlyAnalytics() {
-        // Aggregation for monthly signups (candidates)
-        const monthlyCandidates = await StudentDetails.aggregate([
-            {
-                $group: {
-                    _id: {
-                        year: {$year: "$createdAt"},
-                        month: {$month: "$createdAt"},
-                    },
-                    count: {$sum: 1},
-                },
-            },
-            {$sort: {"_id.year": -1, "_id.month": -1}},
-            {$limit: 6},
-        ]);
-
-        // Aggregation for monthly jobs posted
-        const monthlyJobs = await Job.aggregate([
-            {
-                $match: {isDeleted: {$ne: true}},
-            },
-            {
-                $group: {
-                    _id: {
-                        year: {$year: "$createdAt"},
-                        month: {$month: "$createdAt"},
-                    },
-                    count: {$sum: 1},
-                },
-            },
-            {$sort: {"_id.year": -1, "_id.month": -1}},
-            {$limit: 6},
-        ]);
-
-        // Map stats to months
-        const candidateHistory = monthlyCandidates.map((c) => ({
-            year: c._id.year,
-            month: c._id.month,
-            count: c.count,
-        }));
-
-        const jobHistory = monthlyJobs.map((j) => ({
-            year: j._id.year,
-            month: j._id.month,
-            count: j.count,
-        }));
-
-        return {
-            candidateHistory,
-            jobHistory,
         };
     }
 

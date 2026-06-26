@@ -1,7 +1,7 @@
 const DashboardService = require("../Services/DashboardService");
 
 class DashboardController {
-    async getSummary(req, res, next) {
+    async getSummary(req, res) {
         try {
             const summary = await DashboardService.getDashboardSummary();
             return res.status(200).json({
