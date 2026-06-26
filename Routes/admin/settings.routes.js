@@ -1,10 +1,14 @@
 const express = require("express");
 const router = express.Router();
 const SettingsController = require("../../Controllers/SettingsController");
-const { isAuthenticated } = require("../../Middlewares/adminAuth");
-const { verifyPermission } = require("../../Middlewares/permissions");
-const { validateRequest } = require("../../Middlewares/validate");
-const { registrationFeeSchema, websiteMetricsSchema, profileUpdateSchema } = require("../../Validations/admin.validation");
+const {isAuthenticated} = require("../../Middlewares/adminAuth");
+const {verifyPermission} = require("../../Middlewares/permissions");
+const {validateRequest} = require("../../Middlewares/validate");
+const {
+    registrationFeeSchema,
+    websiteMetricsSchema,
+    profileUpdateSchema
+} = require("../../Validations/admin.validation");
 
 // Profile — guarded by adminSetting page
 router.get("/profile",  isAuthenticated, verifyPermission("adminSetting", "view"), SettingsController.getProfile);

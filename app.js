@@ -71,10 +71,10 @@ app.use("/api/admin", adminRoutes);
 app.use("/api/support/dashboard", supportDashboardRoutes);
 
 // D. User Routes
-const userRoutes = require("./Routes/user.routes");
+const userRoutes =
+    require("./Routes/user.routes");
 app.use("/api/users", userRoutes);
 
-// ── 404 handler (must be after all routes) ───────────────
 app.use((req, res) => {
     res.status(404).json({
         success: false,

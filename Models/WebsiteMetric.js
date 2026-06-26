@@ -7,12 +7,26 @@ const websiteMetricSchema = new mongoose.Schema(
             default: 0,
             min: 0,
         },
-        placements: {
+
+        successPlacements: {
             type: Number,
             default: 0,
             min: 0,
         },
-        companies: {
+
+        hiringCompanies: {
+            type: Number,
+            default: 0,
+            min: 0,
+        },
+
+        employerCommunications: {
+            type: Number,
+            default: 0,
+            min: 0,
+        },
+
+        successClientSatisfaction: {
             type: Number,
             default: 0,
             min: 0,
@@ -21,42 +35,7 @@ const websiteMetricSchema = new mongoose.Schema(
             type: Number,
             default: 0,
             min: 0,
-        },
-        clientSatisfaction: {
-            type: Number,
-            default: 0,
-            min: 0,
-        },
-        candidateCount: {
-            type: Number,
-            default: 0,
-            min: 0,
-        },
-        employerCommission: {
-            type: Number,
-            default: 0,
-            min: 0,
-        },
-        recruiterCount: {
-            type: Number,
-            default: 0,
-            min: 0,
-        },
-        jobCount: {
-            type: Number,
-            default: 0,
-            min: 0,
-        },
-        placementCount: {
-            type: Number,
-            default: 0,
-            min: 0,
-        },
-        recordedAt: {
-            type: Date,
-            default: Date.now,
-            index: true,
-        },
+        }
     },
     {
         timestamps: true,

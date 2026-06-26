@@ -2,32 +2,104 @@ const EnquiryRepository = require("../Repositories/EnquiryRepository");
 const AdminUserRepository = require("../Repositories/AdminUserRepository");
 const NotificationService = require("./NotificationService");
 const AuditLogService = require("./AuditLogService");
+const AppError = require("../errors/AppError");
+const {HttpStatusCode} = require("axios");
 
 class EnquiryService {
     async getEnquiries(params) {
         return await EnquiryRepository.findAndCountAll(params);
     }
 
+    async getEnquiryStats() {
+        const today = new Date();
+        today.setHours(0, 0, 0, 0);
+
+        const startOfWeek = new Date(today);
+        startOfWeek.setDate(today.getDate() - today.getDay());
+
+        const startOfMonth = new Date(today.getFullYear(), today.getMonth(), 1);
+
+        const [total, todayCount, weekCount, monthCount] = await Promise.all([
+            EnquiryRepository.count({}),
+            EnquiryRepository.count({ createdAt: { $gte: today } }),
+            EnquiryRepository.count({ createdAt: { $gte: startOfWeek } }),
+            EnquiryRepository.count({ createdAt: { $gte: startOfMonth } })
+        ]);
+
+        return {
+            total,
+            today: todayCount,
+            thisWeek: weekCount,
+            thisMonth: monthCount,
+        };
+    }
+
     async getEnquiryById(id) {
         const enquiry = await EnquiryRepository.findById(id);
         if (!enquiry) {
-            throw new Error("Company enquiry not found");
+            throw new AppError("Company enquiry not found", HttpStatusCode.NotFound, "ENQUIRY_NOT_FOUND");
         }
         return enquiry;
+    }
+
+    async createEnquiry(enquiryData) {
+        const {
+            companyName,
+            companyWebsite,
+            companySize,
+            industry,
+            contactPerson,
+            email,
+            phoneNumber,
+            numberOfPositions,
+            jobDesignation,
+            experienceRequired,
+            servicesRequired,
+            discussionPoints,
+            privacyPolicyAccepted
+        } = enquiryData;
+
+        // Validate required fields
+        if (!privacyPolicyAccepted) {
+            throw new AppError("Privacy policy must be accepted", HttpStatusCode.BadRequest, "PRIVACY_POLICY_REQUIRED");
+        }
+
+        if (!servicesRequired || servicesRequired.length === 0) {
+            throw new AppError("At least one service must be selected", HttpStatusCode.BadRequest, "SERVICE_REQUIRED");
+        }
+
+        const newEnquiry = await EnquiryRepository.create({
+            companyName,
+            companyWebsite,
+            companySize,
+            industry,
+            contactPerson,
+            email,
+            phoneNumber,
+            numberOfPositions,
+            jobDesignation,
+            experienceRequired,
+            servicesRequired,
+            discussionPoints,
+            privacyPolicyAccepted,
+            status: "New",
+        });
+
+        return newEnquiry;
     }
 
     async updateEnquiry(id, updateFields, adminUser, ipAddress = "") {
         const enquiry = await EnquiryRepository.findById(id);
         if (!enquiry) {
-            throw new Error("Company enquiry not found");
+            throw new AppError("Company enquiry not found", HttpStatusCode.NotFound, "ENQUIRY_NOT_FOUND");
         }
 
         const {status, assignedExecutiveId} = updateFields;
         const updateData = {};
 
         if (status) {
-            if (!["NEW", "IN_PROGRESS", "CONVERTED", "CLOSED"].includes(status)) {
-                throw new Error("Invalid enquiry status");
+            if (!["New", "Contacted", "In Progress"].includes(status)) {
+                throw new AppError("Invalid enquiry status", HttpStatusCode.BadRequest, "INVALID_STATUS");
             }
             updateData.status = status;
         }
@@ -36,7 +108,7 @@ class EnquiryService {
         if (assignedExecutiveId) {
             assignedExecutive = await AdminUserRepository.findById(assignedExecutiveId);
             if (!assignedExecutive) {
-                throw new Error("Assigned support executive not found");
+                throw new AppError("Assigned executive not found", HttpStatusCode.NotFound, "EXECUTIVE_NOT_FOUND");
             }
             updateData.assignedExecutive = assignedExecutiveId;
         }
@@ -71,18 +143,18 @@ class EnquiryService {
     }
 
     async addNote(id, {text}, adminUser, ipAddress = "") {
-        if (!text) {
-            throw new Error("Note content is required");
+        if (!text || text.trim().length === 0) {
+            throw new AppError("Note content is required", HttpStatusCode.BadRequest, "NOTE_REQUIRED");
         }
 
         const enquiry = await EnquiryRepository.findById(id);
         if (!enquiry) {
-            throw new Error("Company enquiry not found");
+            throw new AppError("Company enquiry not found", HttpStatusCode.NotFound, "ENQUIRY_NOT_FOUND");
         }
 
         const noteData = {
             author: adminUser.id,
-            text,
+            text: text.trim(),
         };
 
         const updatedEnquiry = await EnquiryRepository.addNote(id, noteData);
@@ -99,11 +171,6 @@ class EnquiryService {
         });
 
         return updatedEnquiry;
-    }
-
-    async mockCreateEnquiry(enquiryData) {
-        const CompanyEnquiryModel = require("../Models/CompanyEnquiry");
-        return await CompanyEnquiryModel.create(enquiryData);
     }
 }
 

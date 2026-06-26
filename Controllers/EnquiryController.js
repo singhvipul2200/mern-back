@@ -2,9 +2,25 @@ const EnquiryService = require("../Services/EnquiryService");
 const {sendCsv} = require("../Utils/csv");
 
 class EnquiryController {
+    async getDashboardStats(req, res, next) {
+        try {
+            const stats = await EnquiryService.getEnquiryStats();
+
+            return res.status(200).json({
+                success: true,
+                message: "Enquiry statistics retrieved successfully",
+                data: {
+                    stats,
+                },
+            });
+        } catch (error) {
+            next(error);
+        }
+    }
+
     async getEnquiries(req, res, next) {
         try {
-            const {page = 1, limit = 10, search = "", status = ""} = req.query;
+            const {page = 1, limit = 50, search = "", status = ""} = req.query;
 
             const result = await EnquiryService.getEnquiries({
                 page,
@@ -15,7 +31,7 @@ class EnquiryController {
 
             return res.status(200).json({
                 success: true,
-                message: "Corporate inquiries retrieved successfully",
+                message: "Company enquiries retrieved successfully",
                 data: {
                     enquiries: result.enquiries,
                     total: result.total,
@@ -24,10 +40,7 @@ class EnquiryController {
                 },
             });
         } catch (error) {
-            return res.status(500).json({
-                success: false,
-                message: "Failed to retrieve corporate inquiries: " + error.message,
-            });
+            next(error);
         }
     }
 
@@ -44,18 +57,21 @@ class EnquiryController {
             return sendCsv(res, "company-enquiries.csv", result.enquiries, [
                 {label: "Enquiry ID", value: (row) => row._id},
                 {label: "Company Name", value: (row) => row.companyName},
+                {label: "Company Size", value: (row) => row.companySize},
+                {label: "Industry", value: (row) => row.industry},
                 {label: "Contact Person", value: (row) => row.contactPerson},
                 {label: "Email", value: (row) => row.email},
-                {label: "Mobile Number", value: (row) => row.mobileNumber},
+                {label: "Phone Number", value: (row) => row.phoneNumber},
+                {label: "Job Designation", value: (row) => row.jobDesignation},
+                {label: "Experience Required", value: (row) => row.experienceRequired},
+                {label: "Number of Positions", value: (row) => row.numberOfPositions},
+                {label: "Services Required", value: (row) => row.servicesRequired?.join(", ")},
                 {label: "Status", value: (row) => row.status},
-                {label: "Assigned Executive", value: (row) => row.assignedExecutive?.email},
+                {label: "Assigned Executive", value: (row) => row.assignedExecutive?.fullName || "Unassigned"},
                 {label: "Created At", value: (row) => row.createdAt},
             ]);
         } catch (error) {
-            return res.status(500).json({
-                success: false,
-                message: "Failed to export company enquiries: " + error.message,
-            });
+            next(error);
         }
     }
 
@@ -66,16 +82,13 @@ class EnquiryController {
 
             return res.status(200).json({
                 success: true,
-                message: "Corporate enquiry details retrieved successfully",
+                message: "Company enquiry details retrieved successfully",
                 data: {
                     enquiry,
                 },
             });
         } catch (error) {
-            return res.status(404).json({
-                success: false,
-                message: error.message || "Enquiry not found",
-            });
+            next(error);
         }
     }
 
@@ -88,16 +101,13 @@ class EnquiryController {
 
             return res.status(200).json({
                 success: true,
-                message: "Corporate enquiry updated successfully",
+                message: "Company enquiry updated successfully",
                 data: {
                     enquiry: updated,
                 },
             });
         } catch (error) {
-            return res.status(400).json({
-                success: false,
-                message: error.message || "Failed to update corporate enquiry",
-            });
+            next(error);
         }
     }
 
@@ -111,16 +121,13 @@ class EnquiryController {
 
             return res.status(200).json({
                 success: true,
-                message: "Follow-up note appended successfully",
+                message: "Follow-up note added successfully",
                 data: {
                     enquiry: updated,
                 },
             });
         } catch (error) {
-            return res.status(400).json({
-                success: false,
-                message: error.message || "Failed to append follow-up note",
-            });
+            next(error);
         }
     }
 }

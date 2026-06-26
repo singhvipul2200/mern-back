@@ -5,8 +5,8 @@ const UseRepo = require("../Repositories/UserRepository");
 const bcrypt = require("bcrypt");
 
 async function saveDummyData() {
-    await saveDummyMetrics();
-    console.log("Dummy Metrics Saved!");
+    // await saveDummyMetrics();
+    // console.log("Dummy Metrics Saved!");
 
     await saveDummySettings();
     console.log("Dummy Settings Saved!");
